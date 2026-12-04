@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Petualangan IPAS</title>
+<title>Ilmu Pengetahuan Alam & Sosial</title>
 <style>
 :root{--green:#55745d;--pale:#eaf1e9;--ink:#26352c;--line:#d9e3d9}
 *{box-sizing:border-box}body{margin:0;background:#f5f3e9;color:var(--ink);font:16px/1.55 system-ui,Arial,sans-serif}
@@ -17,7 +17,7 @@ button{border:0;border-radius:10px;padding:11px 17px;font:inherit;font-weight:70
 input[type=text]{width:100%;padding:12px;border:1.5px solid var(--line);border-radius:10px;font:inherit}.actions{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:18px}
 .score{font-size:2.8rem;font-weight:850;color:var(--green)}.hide{display:none}.reviewitem{border-top:1px solid var(--line);padding:12px 0}footer{text-align:center;color:#748078;font-size:.85rem;padding:20px}
 </style></head><body><main class="wrap">
-<header class="hero"><h1>🔬 Petualangan IPAS</h1><p>Jelajahi tubuh, kehidupan hewan dan tumbuhan, keluarga, serta lingkungan sosial!</p><div class="pills"><span class="pill">25 Pilihan Ganda</span><span class="pill">10 Isian Singkat</span><span class="pill">Soal HOTS</span></div></header>
+<header class="hero"><h1>🔬 Ilmu Pengetahuan Alam & Sosial</h1><p>Jelajahi tubuh, kehidupan hewan dan tumbuhan, keluarga, serta lingkungan sosial!</p><div class="pills"><span class="pill">25 Pilihan Ganda</span><span class="pill">10 Isian Singkat</span><span class="pill">Soal HOTS</span></div></header>
 <section class="card" id="intro"><h2>Siap menjadi penjelajah cilik?</h2><p>Bacalah setiap soal dengan teliti. Pada soal HOTS, gunakan pengetahuanmu untuk menganalisis keadaan dan menentukan jawaban yang paling tepat.</p><p class="small">Setiap soal memiliki bobot sama. Beberapa isian yang membutuhkan penjelasan akan diperiksa secara manual.</p><button class="primary" onclick="start()">Mulai bermain 🚀</button></section>
 <section class="card hide" id="game"><div class="topline"><b id="part"></b><span id="count" class="small"></span></div><div class="progress"><div class="bar" id="bar"></div></div><span class="tag" id="tag"></span><div class="story hide" id="story"></div><div class="question" id="q"></div><div id="answer"></div><div class="actions"><button class="secondary" id="prev" onclick="move(-1)">← Sebelumnya</button><button class="primary" id="next" onclick="move(1)">Berikutnya →</button></div></section>
 <section class="card hide" id="result"></section><footer>Belajar IPAS • Mengamati, memahami, dan menjaga kehidupan 🌱</footer></main>
