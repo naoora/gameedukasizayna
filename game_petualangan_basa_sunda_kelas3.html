@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="su">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Basa Sunda Kelas 3</title>
+<style>
+:root{--ink:#29364a;--muted:#68778d;--blue:#496da8;--pale:#eef4ff;--green:#eaf7ef;--red:#fff0ef;--gold:#fff2d5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#edf4ff,#fff8e9);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.55}
+.wrap{max-width:900px;margin:auto;padding:22px 15px 48px}.hero,.card{background:#fff;border:1px solid #e5ebf3;border-radius:22px;box-shadow:0 7px 24px #24395b10}
+.hero{text-align:center;padding:26px 20px}.emoji{font-size:42px}h1{font-size:clamp(25px,5vw,37px);color:#2e4c7c;margin:5px 0}.hero p{color:var(--muted);max-width:680px;margin:8px auto}.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}.pill{background:var(--pale);color:#385b91;padding:6px 12px;border-radius:30px;font-weight:750;font-size:13px}
+.card{padding:21px;margin-top:15px}.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}.bar{height:9px;background:#e9eef5;border-radius:20px;overflow:hidden;margin-top:10px}.fill{height:100%;width:0;background:linear-gradient(90deg,#496da8,#79b69a);transition:.2s}
+.topic{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6480ad;font-weight:850;margin:4px 0}.question{font-size:19px;font-weight:750;margin:6px 0 16px}.hots{font-size:11px;background:var(--gold);color:#875d12;border-radius:7px;padding:3px 7px;margin-left:5px;vertical-align:middle}
+.options{display:grid;gap:10px}.option{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #e1e8f1;border-radius:13px;padding:12px;cursor:pointer}.option:hover,.option.selected{border-color:var(--blue);background:#f2f6ff}.option input{margin-top:5px;accent-color:var(--blue)}
+input[type=text]{width:100%;padding:13px;border:1.5px solid #dce4ef;border-radius:12px;font:inherit}input[type=text]:focus{outline:2px solid #cbd9f3;border-color:var(--blue)}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}.feedback{display:none;padding:12px;border-radius:12px;margin-top:14px;font-size:14px}.feedback.good{display:block;background:var(--green);color:#216344}.feedback.bad{display:block;background:var(--red);color:#963d3d}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf1f7;color:#40516c}.btn:disabled{opacity:.4;cursor:not-allowed}
+.result{display:none;text-align:center}.score{font-size:48px;font-weight:900;color:#2e4c7c}.review{text-align:left;margin-top:20px}.item{padding:13px 0;border-bottom:1px solid #edf0f5}.goodtxt{color:#24734e}.badtxt{color:#b04444}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:560px){.card{padding:17px}.hero{padding:22px 15px}.question{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="emoji">🐿️ 📖 🎶</div>
+ <h1>Petualangan Basa Sunda!</h1>
+ <p><b>Kelas 3 SD</b> · Dongeng Fabel, Sebutan Anak Sato, Kawih, Kecap Panganteb, Kalimah Pananya, jeung Harti Kecap</p>
+ <p>Hayu urang diajar bari ulin! Baca soal kalawan taliti, tuluy pilih atawa tuliskeun jawaban anu merenah.</p>
+ <div class="pills"><span class="pill">25 Pilihan Ganda</span><span class="pill">10 Isian Singkat</span><span class="pill">Aya Tantangan HOTS</span></div>
+ <p class="hint">Pilihan ganda: 2 poin per soal. Isian singkat: 5 poin per soal. Total nilai: 100.</p>
+</header>
+<div id="quiz">
+ <div class="card"><div class="meta"><span id="counter">Soal 1 ti 35</span><span id="kind">Pilihan Ganda</span></div><div class="bar"><div class="fill" id="progress"></div></div></div>
+ <div class="card">
+  <div class="topic" id="topic"></div><div class="question" id="question"></div><div id="answerArea"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="actions"><button class="btn secondary" id="prev" onclick="move(-1)">← Saméméhna</button><button class="btn primary" id="check" onclick="checkAnswer()">Pariksa Jawaban</button><button class="btn primary" id="next" onclick="move(1)">Salajengna →</button></div>
+ </div>
+</div>
+<div class="card result" id="result">
+ <div style="font-size:44px">🏆</div><h2>Wilujeng! Anjeun parantos réngsé!</h2><div class="score" id="score"></div><div id="summary"></div>
+ <p class="hint">Jawaban isian dinilai otomatis lamun sarua jeung konci. Pariksa deui pedaran dina ulasan jawaban.</p>
+ <div class="actions" style="justify-content:center"><button class="btn primary" onclick="restart()">Ulin Deui</button></div><div class="review" id="review"></div>
+</div>
+<div class="footer">Sing sumanget diajar Basa Sunda! 🌼</div>
+</div>
+<script>
+const questions=[
+{type:'mc',topic:'Dongeng Hewan (Fabel)',q:'Dongéng anu palakuna sasatoan sarta bisa nyarita kawas jalma disebut ....',opts:['carpon','fabel','sajak','kawih'],a:1,exp:'Fabel nyaéta dongéng anu palakuna sasatoan jeung biasana miboga paripolah kawas jalma.'},
+{type:'mc',topic:'Dongeng Hewan (Fabel)',q:'Dina dongéng fabel, sasatoan biasana bisa ....',opts:['ngapung ka bulan','nyarita jeung mikir kawas jalma','robah jadi batu','hirup di jero buku'],a:1,exp:'Dina fabel, sasatoan digambarkeun bisa nyarita, mikir, atawa ngalakukeun kalakuan manusa.'},
+{type:'mc',topic:'Dongeng Hewan (Fabel)',q:'Amanat dina dongéng nyaéta ....',opts:['ngaran pangarang','pesen atawa piwuruk tina carita','tempat meuli buku','jumlah tokoh'],a:1,exp:'Amanat nyaéta pesen atawa piwuruk anu bisa dicokot tina hiji carita.'},
+{type:'mc',topic:'Dongeng Hewan (Fabel)',q:'Si Kuya éléh balap lumpat ku Si Kelenci sabab Kelenci saré di tengah jalan. Piwuruk tina carita éta nyaéta ....',opts:['ulah sok sombong jeung nganggap enteng batur','kudu sok saré','ulah daék nulungan','kudu lumpat bari ambek'],a:0,exp:'Carita éta ngajarkeun supaya henteu sombong jeung henteu nganggap enteng batur.'},
+{type:'mc',topic:'Dongeng Hewan (Fabel)',q:'(HOTS) Si Monyét manggihan cau, ari Si Mencek keur lapar. Monyét ngabagi cau ka Mencek. Sipat Monyét nyaéta ....',opts:['pelit','bageur jeung daék babagi','sombong','kedul'],a:1,exp:'Monyét daék ngabagi dahareun, jadi sipatna bageur jeung daék babagi.'},
+{type:'mc',topic:'Sebutan Anak Sato',q:'Anak hayam disebut ....',opts:['pedet','piyik','cempe','burayak'],a:1,exp:'Anak hayam disebut piyik.'},
+{type:'mc',topic:'Sebutan Anak Sato',q:'Anak sapi disebut ....',opts:['pedet','piyik','burayak','cempe'],a:0,exp:'Anak sapi disebut pedet.'},
+{type:'mc',topic:'Sebutan Anak Sato',q:'Anak embé disebut ....',opts:['piyik','pedet','cempe','burayak'],a:2,exp:'Anak embé disebut cempe.'},
+{type:'mc',topic:'Sebutan Anak Sato',q:'Anak lauk disebut ....',opts:['burayak','pedet','cempe','piyik'],a:0,exp:'Anak lauk disebut burayak.'},
+{type:'mc',topic:'Sebutan Anak Sato',q:'(HOTS) Dika ningali anak sapi jeung anak embé di kandang. Pasangan sebutan anu bener nyaéta ....',opts:['sapi-piyik, embé-pedet','sapi-pedet, embé-cempe','sapi-burayak, embé-piyik','sapi-cempe, embé-burayak'],a:1,exp:'Anak sapi nyaéta pedet, ari anak embé nyaéta cempe.'},
+{type:'mc',topic:'Kawih',q:'Kawih nyaéta ....',opts:['lagu atawa tembang Sunda','carita sasatoan','paguneman sapopoé','aturan kaulinan'],a:0,exp:'Kawih nyaéta lagu atawa tembang Sunda anu ditembangkeun.'},
+{type:'mc',topic:'Kawih',q:'Lamun keur ngawih, urang kudu merhatikeun ....',opts:['wirahma jeung lentong','warna sapatu','ukuran méja','jumlah panto'],a:0,exp:'Dina ngawih, wirahma jeung lentong kudu diperhatikeun sangkan merenah.'},
+{type:'mc',topic:'Kawih',q:'Kecap-kecap anu aya dina kawih disebut ....',opts:['lirik','peta','angka','judul buku'],a:0,exp:'Kecap-kecap dina lagu disebut lirik.'},
+{type:'mc',topic:'Kawih',q:'(HOTS) Nalika babaturan keur ngawih di hareupeun kelas, sikep urang anu hadé nyaéta ....',opts:['ngagorowok ngaganggu','ngadéngékeun kalayan sopan','ngahina sorana','ngobrol tarik'],a:1,exp:'Ngaregepkeun kalayan sopan nuduhkeun yén urang ngahargaan nu keur ngawih.'},
+{type:'mc',topic:'Kecap Panganteb',q:'Kecap panganteb dipaké pikeun ....',opts:['negeskeun atawa ngantebkeun maksud kalimah','ngaganti ngaran jalma','ngitung jumlah barang','nunjukkeun tempat'],a:0,exp:'Kecap panganteb gunana pikeun negeskeun maksud dina kalimah.'},
+{type:'mc',topic:'Kecap Panganteb',q:'Dina kalimah “Abdi mah resep maca buku”, kecap pangantebna nyaéta ....',opts:['Abdi','mah','resep','buku'],a:1,exp:'Kecap “mah” jadi kecap panganteb dina éta kalimah.'},
+{type:'mc',topic:'Kecap Panganteb',q:'Pilih kalimah anu ngagunakeun kecap panganteb “pisan”.',opts:['Budi indit ka sakola.','Endah pisan éta kembang.','Saha ngaran anjeun?','Ieu buku hideung.'],a:1,exp:'Kecap “pisan” negeskeun yén kembang téh kacida endahna.'},
+{type:'mc',topic:'Kalimah Pananya',q:'Kalimah pananya nyaéta kalimah anu dipaké pikeun ....',opts:['maréntah','nanya hiji hal','ngalarang','ngucapkeun salam wungkul'],a:1,exp:'Kalimah pananya dipaké pikeun nanyakeun hiji hal.'},
+{type:'mc',topic:'Kalimah Pananya',q:'Kecap pananya pikeun nanyakeun jalma nyaéta ....',opts:['iraha','saha','kumaha','dimana'],a:1,exp:'“Saha” dipaké pikeun nanyakeun jalma.'},
+{type:'mc',topic:'Kalimah Pananya',q:'“Iraha urang indit ka perpustakaan?” Kecap “iraha” nanyakeun ....',opts:['waktu','tempat','jalma','sabab'],a:0,exp:'“Iraha” dipaké pikeun nanyakeun waktu.'},
+{type:'mc',topic:'Kalimah Pananya',q:'(HOTS) Rina hayang nyaho tempat Ujang meuli buku. Pananya anu merenah nyaéta ....',opts:['Saha nu meuli buku?','Iraha Ujang meuli buku?','Di mana Ujang meuli buku?','Kunaon Ujang meuli buku?'],a:2,exp:'Pikeun nanyakeun tempat, paké kecap pananya “di mana”.'},
+{type:'mc',topic:'Harti Kecap',q:'Harti kecap “bageur” nyaéta ....',opts:['hadé haté','kedul','ambek','sieun'],a:0,exp:'“Bageur” hartina hadé haté atawa resep kana kahadéan.'},
+{type:'mc',topic:'Harti Kecap',q:'Lawan kecap “gedé” nyaéta ....',opts:['jangkung','leutik','panjang','lega'],a:1,exp:'Lawan kecap “gedé” nyaéta “leutik”.'},
+{type:'mc',topic:'Harti Kecap',q:'Harti kecap “gancang” nyaéta ....',opts:['laun','lila','laju atawa teu laun','tiiseun'],a:2,exp:'“Gancang” hartina laju atawa henteu laun.'},
+{type:'mc',topic:'Harti Kecap',q:'(HOTS) Dina kalimah “Kembang di buruan téh seungit”, harti kecap “seungit” nyaéta ....',opts:['bau anu ngeunah','rasana amis','warnana caang','sorana tarik'],a:0,exp:'“Seungit” nuduhkeun bau anu ngeunah atawa harum.'},
+
+{type:'short',topic:'Dongeng Hewan (Fabel)',q:'Naon sebutan pikeun dongéng anu palakuna sasatoan?',answers:['fabel'],exp:'Jawabanana nyaéta fabel.'},
+{type:'short',topic:'Sebutan Anak Sato',q:'Naon sebutan anak hayam dina basa Sunda?',answers:['piyik'],exp:'Anak hayam disebut piyik.'},
+{type:'short',topic:'Sebutan Anak Sato',q:'Naon sebutan anak sapi dina basa Sunda?',answers:['pedet'],exp:'Anak sapi disebut pedet.'},
+{type:'short',topic:'Kawih',q:'Naon hartina kawih?',answers:['lagu sunda','tembang sunda','lagu atawa tembang sunda'],exp:'Kawih nyaéta lagu atawa tembang Sunda.'},
+{type:'short',topic:'Kecap Panganteb',q:'Dina kalimah “Abdi mah resep ulin”, tuliskeun kecap pangantebna!',answers:['mah'],exp:'Kecap pangantebna nyaéta “mah”.'},
+{type:'short',topic:'Kalimah Pananya',q:'Kecap pananya naon anu dipaké pikeun nanyakeun waktu?',answers:['iraha'],exp:'Kecap pananya pikeun nanyakeun waktu nyaéta “iraha”.'},
+{type:'short',topic:'Kalimah Pananya',q:'(HOTS) Jieun hiji kalimah pananya pikeun nanyakeun ngaran babaturan!',answers:[],manual:true,exp:'Conto jawaban: “Saha nami anjeun?” atawa “Saha ngaran anjeun?”'},
+{type:'short',topic:'Harti Kecap',q:'Naon hartina kecap “bageur”?',answers:['hadé hate','hadé haté','baik hati','alus budi'],exp:'“Bageur” hartina hadé haté.'},
+{type:'short',topic:'Harti Kecap',q:'Tuliskeun lawan kecap “panjang” dina basa Sunda!',answers:['pondok'],exp:'Lawan kecap “panjang” nyaéta “pondok”.'},
+{type:'short',topic:'Kecap Panganteb',q:'(HOTS) Lengkepan kalimah ieu ku kecap panganteb anu merenah: “Ujang ____ resep kana kawih Sunda.”',answers:['mah','téh','teh'],exp:'Conto jawaban anu merenah: “Ujang mah resep kana kawih Sunda.”'}
+];
+let index=0,answers=Array(questions.length).fill(null),checked=Array(questions.length).fill(false);
+function clean(s){return String(s??'').toLowerCase().trim().normalize('NFC').replace(/[.,!?;:]/g,'').replace(/\s+/g,' ')}
+function correct(i){const q=questions[i],a=answers[i];if(a===null||a==='')return false;if(q.type==='mc')return a===q.a;if(q.manual)return clean(a).includes('?')&&/(saha|naon|iraha|dimana|di mana|kumaha|naha|kunaon)/.test(clean(a));return q.answers.some(x=>clean(x)===clean(a))}
+function render(){
+ const q=questions[index];document.getElementById('counter').textContent=`Soal ${index+1} ti ${questions.length}`;document.getElementById('kind').textContent=q.type==='mc'?'Pilihan Ganda':'Isian Singkat';document.getElementById('progress').style.width=(index/questions.length*100)+'%';document.getElementById('topic').textContent=q.topic;document.getElementById('question').innerHTML=q.q+(q.q.includes('(HOTS)')?' <span class="hots">HOTS</span>':'');
+ const area=document.getElementById('answerArea');
+ if(q.type==='mc')area.innerHTML='<div class="options">'+q.opts.map((o,i)=>`<label class="option ${answers[index]===i?'selected':''}"><input type="radio" name="answer" ${answers[index]===i?'checked':''} onchange="setAnswer(${i})"><span><b>${String.fromCharCode(65+i)}.</b> ${o}</span></label>`).join('')+'</div>';
+ else area.innerHTML=`<input id="shortAnswer" type="text" placeholder="Tulis jawaban di dieu..." value="${String(answers[index]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" oninput="answers[index]=this.value"><div class="hint">Jawab ku basa Sunda sakumaha nu dipikanyaho.</div>`;
+ const fb=document.getElementById('feedback');fb.className='feedback';fb.textContent='';if(checked[index])showFeedback();document.getElementById('prev').disabled=index===0;document.getElementById('next').textContent=index===questions.length-1?'Tingali Hasil':'Salajengna →';document.getElementById('check').style.display=checked[index]?'none':'inline-block';
+}
+function setAnswer(v){answers[index]=v;document.querySelectorAll('.option').forEach((el,i)=>el.classList.toggle('selected',i===v))}
+function showFeedback(){const q=questions[index],fb=document.getElementById('feedback');if(q.manual){fb.className='feedback good';fb.textContent='Jawaban kacatet. Pariksa deui naha kalimahna mangrupa pananya jeung ngagunakeun kecap pananya anu merenah. '+q.exp;return}const ok=correct(index);fb.className='feedback '+(ok?'good':'bad');fb.textContent=(ok?'✓ Leres! ':'Can leres. ')+q.exp}
+function checkAnswer(){if(answers[index]===null||answers[index]===''){alert('Pilih atawa tuliskeun jawaban heula, nya!');return}checked[index]=true;showFeedback();document.getElementById('check').style.display='none'}
+function move(d){if(d===1&&index===questions.length-1){finish();return}index=Math.max(0,Math.min(questions.length-1,index+d));render()}
+function finish(){let mc=0,sh=0;questions.forEach((q,i)=>{if(q.type==='mc'&&correct(i))mc++;if(q.type==='short'&&correct(i))sh++});const score=mc*2+sh*5;document.getElementById('quiz').style.display='none';document.getElementById('result').style.display='block';document.getElementById('score').textContent=score+'/100';document.getElementById('summary').innerHTML=`Pilihan ganda leres: <b>${mc}/25</b><br>Isian singkat leres otomatis: <b>${sh}/10</b><br><span class="hint">Hiji soal nyieun kalimah pananya dipariksa dumasar kana pola kecap pananya jeung tanda tanya. Jawaban séjén tiasa dibahas deui sareng guru.</span>`;
+document.getElementById('review').innerHTML='<h3>Ulasan Jawaban</h3>'+questions.map((q,i)=>`<div class="item"><b class="${correct(i)?'goodtxt':'badtxt'}">${correct(i)?'LERES':'PERLU DIPARIOS'} · ${q.type==='mc'?'PG':'Isian'} ${i+1}</b><div>${q.q}</div><div>Jawaban anjeun: ${q.type==='mc'?(answers[i]===null?'Teu acan dijawab':q.opts[answers[i]]):(answers[i]||'Teu acan dijawab')}</div><div class="hint">${q.manual?'Conto: Saha ngaran anjeun?':q.type==='mc'?'Jawaban anu leres: '+q.opts[q.a]:q.exp}</div></div>`).join('')}
+function restart(){index=0;answers=Array(questions.length).fill(null);checked=Array(questions.length).fill(false);document.getElementById('result').style.display='none';document.getElementById('quiz').style.display='block';render()}
+render();
+</script>
+</body></html>
