@@ -1,159 +1,84 @@
 <!DOCTYPE html>
 <html lang="id">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pendidikan Agama Islam</title>
 <style>
-:root{--green:#287653;--mint:#eaf5ee;--cream:#fffaf0;--ink:#24352d;--muted:#66766d;--line:#dce8df;--gold:#f4c96b}
-*{box-sizing:border-box}
-body{margin:0;background:linear-gradient(135deg,#f5f8ee,#fff8ed);font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:var(--ink);line-height:1.55}
-.wrap{max-width:900px;margin:0 auto;padding:24px 16px 56px}
-.hero{background:linear-gradient(135deg,#245f49,#4b9871);color:white;border-radius:24px;padding:30px 24px;text-align:center;box-shadow:0 12px 30px #244b3320}
-.hero .symbol{font-size:42px}.hero h1{margin:8px 0;font-size:clamp(26px,5vw,40px)}.hero p{margin:0;color:#e5f4e9}
-.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}.pill{background:#ffffff22;border:1px solid #ffffff55;border-radius:999px;padding:6px 12px;font-size:13px}
-.panel{background:#fff;border:1px solid var(--line);border-radius:20px;padding:22px;margin-top:20px;box-shadow:0 6px 22px #263c2d0a}
-h2{font-size:22px;margin:0 0 6px;color:var(--green)}.sub{color:var(--muted);margin:0 0 18px;font-size:14px}
-.progress-row{display:flex;justify-content:space-between;gap:12px;font-size:13px;color:var(--muted);margin:12px 0 7px}.track{height:9px;background:#edf2ed;border-radius:20px;overflow:hidden}.bar{height:100%;width:0;background:#4a9a70;transition:width .2s}
-.question{padding:17px 0;border-bottom:1px solid #edf1ed}.question:last-child{border-bottom:0}.qtitle{font-weight:650;margin-bottom:11px}.number{display:inline-grid;place-items:center;background:var(--mint);color:var(--green);font-weight:750;width:29px;height:29px;border-radius:9px;margin-right:8px;font-size:13px}
-.options{display:grid;gap:8px}.option{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:12px;cursor:pointer;transition:.15s}.option:hover{border-color:#8ab99a;background:#fbfefb}.option input{margin-top:5px;accent-color:var(--green)}.option.correct{background:#edf8ef;border-color:#60a879}.option.wrong{background:#fff0ed;border-color:#df8b7c}
-input[type=text]{width:100%;border:1px solid #cddbd1;border-radius:11px;padding:12px 13px;font:inherit;outline:none}input[type=text]:focus{border-color:var(--green);box-shadow:0 0 0 3px #28765318}
-.feedback{font-size:13px;margin-top:8px;font-weight:650}.good{color:#247747}.bad{color:#b64c3d}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
-button{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:700;cursor:pointer;background:var(--green);color:white}button.secondary{background:#edf3ee;color:var(--green)}button:disabled{opacity:.45;cursor:not-allowed}
-.result{display:none;background:var(--mint);border:1px solid #c9e2d0;border-radius:16px;padding:18px;margin-top:18px}.result.show{display:block}.score{font-size:34px;font-weight:800;color:var(--green)}
-.note{font-size:13px;color:var(--muted)}.answer-key{margin-top:12px;padding:14px;background:#f7faf7;border-radius:12px;font-size:14px}
-footer{text-align:center;color:var(--muted);font-size:13px;margin-top:25px}
-@media(max-width:560px){.wrap{padding:14px 11px 36px}.hero{padding:25px 15px}.panel{padding:16px}.actions button{width:100%}}
-</style>
-</head>
-<body>
-<div class="wrap">
-<header class="hero">
-  <div class="symbol">🌙 📖 ⭐</div>
-  <h1>Pendidikan Agama Islam</h1>
-    <div class="pills"><span class="pill">25 Pilihan Ganda</span><span class="pill">10 Isian Singkat</span><span class="pill">Nilai Maksimal 100</span></div>
-</header>
-
-<section class="panel">
-  <h2>Babak 1 – Pilihan Ganda</h2>
-  <p class="sub">Pilih satu jawaban yang paling tepat. Setiap jawaban benar bernilai 2 poin.</p>
-  <div class="progress-row"><span>Progres pilihan ganda</span><strong id="mcCount">0/25 dijawab</strong></div>
-  <div class="track"><div class="bar" id="mcBar"></div></div>
-  <div id="mcQuestions"></div>
-</section>
-
-<section class="panel">
-  <h2>Babak 2 – Isian Singkat</h2>
-  <p class="sub">Tuliskan jawaban dengan singkat dan jelas. Setiap jawaban benar bernilai 5 poin.</p>
-  <div class="progress-row"><span>Progres isian singkat</span><strong id="shortCount">0/10 dijawab</strong></div>
-  <div class="track"><div class="bar" id="shortBar"></div></div>
-  <div id="shortQuestions"></div>
-</section>
-
-<section class="panel">
-  <h2>Siap melihat hasilnya?</h2>
-  <p class="sub">Pastikan semua soal sudah dijawab, lalu tekan tombol periksa.</p>
-  <div class="actions">
-    <button id="checkBtn" onclick="gradeQuiz()">Periksa Semua Jawaban</button>
-    <button class="secondary" onclick="resetQuiz()">Ulangi Kuis</button>
-  </div>
-  <div class="result" id="result">
-    <div class="note">HASIL KUIS KAMU</div>
-    <div class="score" id="score">0/100</div>
-    <h3 id="rank" style="margin:0 0 5px"></h3>
-    <div id="summary"></div>
-    <div class="answer-key" id="key"></div>
-  </div>
-</section>
-<footer>Terus semangat belajar, beribadah, dan berbuat baik. 🌷</footer>
+:root{--green:#39766a;--ink:#263746;--muted:#687789;--line:#dce7e2;--pale:#edf7f2;--gold:#fff2d2}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(145deg,#eff8f3,#fff8e9);font-family:Arial,sans-serif;color:var(--ink);line-height:1.55}
+.wrap{max-width:900px;margin:22px auto;padding:15px}.hero,.panel{background:white;border:1px solid var(--line);border-radius:22px;box-shadow:0 8px 26px #26374612}
+.hero{text-align:center;padding:25px;background:linear-gradient(120deg,#e7f5ed,#fff3d9)}.hero .ico{font-size:42px}.hero h1{font-size:clamp(24px,5vw,34px);margin:6px}.hero p{margin:4px;color:var(--muted)}
+.panel{padding:22px;margin-top:16px}.center{text-align:center}.hidden{display:none}.top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+.progress{height:10px;background:#edf1ef;border-radius:20px;overflow:hidden;margin:12px 0 20px}.bar{height:100%;background:var(--green);width:0;transition:.2s}
+.tag{display:inline-block;background:var(--gold);color:#765718;border-radius:20px;padding:4px 10px;font-size:12px;font-weight:bold}
+.question{font-size:19px;font-weight:bold;margin:14px 0}.passage{background:#f5f8f6;border-left:4px solid var(--green);padding:13px 15px;border-radius:10px;margin:12px 0;white-space:pre-line}
+.options{display:grid;gap:10px}.option{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;font-size:16px;color:var(--ink);cursor:pointer}.option:hover,.option.selected{background:var(--pale);border-color:var(--green)}.option.selected{font-weight:bold}.option:disabled{cursor:default}
+textarea{width:100%;min-height:88px;padding:13px;border:1.5px solid var(--line);border-radius:12px;font:inherit;resize:vertical}
+.feedback{display:none;margin-top:14px;padding:12px;border-radius:12px}.feedback.good{display:block;background:#e8f6ed;color:#225c3b}.feedback.bad{display:block;background:#fff0ee;color:#963b35}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}button{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#edf2ef;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+.score{font-size:42px;color:var(--green);font-weight:800}.small{font-size:13px;color:var(--muted)}.review-item{padding:12px 0;border-bottom:1px solid var(--line)}
+@media(max-width:600px){.wrap{margin:8px auto;padding:9px}.panel{padding:16px}.question{font-size:17px}}
+</style></head>
+<body><div class="wrap">
+<header class="hero"><div class="ico">🌙📖</div><h1>Pendidikan Agama Islam</h1></header>
+<section id="start" class="panel center"><h2>Siap menguji pemahamanmu?</h2><p>Kerjakan 25 pilihan ganda dan 10 isian singkat. Baca setiap soal dengan teliti, lalu pilih jawaban yang paling tepat.</p><p class="small">Nilai maksimal 100: pilihan ganda 2 poin, isian singkat 5 poin.</p><button class="primary" onclick="begin()">Mulai Kuis</button></section>
+<section id="quiz" class="panel hidden"><div class="top"><span id="sectionName"></span><span id="counter"></span></div><div class="progress"><div id="bar" class="bar"></div></div><div id="content"></div><div id="feedback" class="feedback"></div><div class="actions"><button class="secondary" id="prev" onclick="move(-1)">← Sebelumnya</button><button class="primary" id="check" onclick="checkAnswer()">Periksa Jawaban</button><button class="primary hidden" id="next" onclick="move(1)">Berikutnya →</button></div></section>
+<section id="result" class="panel hidden"><div class="center"><div style="font-size:42px">🏆</div><h2>Kuis Selesai!</h2><div id="score" class="score">0</div><p id="summary"></p><button class="primary" onclick="showReview()">Lihat Pembahasan</button> <button class="secondary" onclick="restart()">Ulangi Kuis</button></div><div id="review" class="hidden"></div></section>
 </div>
 <script>
-const mc = [
-["Huruf hijaiyah yang tidak dapat disambung dengan huruf sesudahnya adalah ...",["ب، ت، ث","ا، د، ذ","س، ش، ص","ف، ق، ك"],1],
-["Berikut ini huruf hijaiyah yang tidak bisa disambung dengan huruf setelahnya, kecuali ...",["ا","د","ر","ب"],3],
-["Jumlah huruf hijaiyah yang tidak dapat disambung dengan huruf sesudahnya adalah ...",["4","5","6","7"],2],
-["Mad thabi'i adalah bacaan panjang yang dibaca selama ...",["1 harakat","2 harakat","4 harakat","6 harakat"],1],
-["Huruf mad thabi'i ada tiga, yaitu ...",["ا، و، ي","ب، ت، ث","ا، ب، ت","و، ن، م"],0],
-["Salah satu keadaan yang menunjukkan bacaan mad thabi'i adalah ...",["Alif sukun didahului fathah","Wau sukun didahului fathah","Ya sukun didahului fathah","Huruf bertasydid"],0],
-["Surah Al-Kautsar terdiri atas ... ayat.",["2","3","4","5"],1],
-["Al-Kautsar artinya ...",["Nikmat yang banyak","Hari pembalasan","Waktu subuh","Pertolongan"],0],
-["Surah Al-Kautsar mengajarkan kita untuk ...",["Bermalas-malasan","Bersyukur dan beribadah kepada Allah","Menyombongkan diri","Mengejek orang lain"],1],
-["Salah satu cara bersyukur kepada Allah adalah ...",["Mengeluh setiap hari","Menggunakan nikmat untuk kebaikan","Membuang makanan","Tidak mau berbagi"],1],
-["Contoh bersyukur dengan lisan adalah ...",["Mengucapkan Alhamdulillah","Rajin berolahraga","Membantu teman","Belajar dengan tekun"],0],
-["Sifat wajib Allah yang berarti Allah Maha Mengetahui adalah ...",["Qudrat","Iradat","Ilmu","Hayat"],2],
-["Sifat wajib Allah yang berarti Allah Maha Mendengar adalah ...",["Sama'","Bashar","Kalam","Wujud"],0],
-["Wujud artinya ...",["Berkuasa","Ada","Mengetahui","Berkehendak"],1],
-["Sifat mustahil bagi Allah yang merupakan kebalikan dari Wujud adalah ...",["Fana","Huduts","Adam","Jahl"],2],
-["Sifat mustahil bagi Allah yang berarti bodoh adalah ...",["Jahl","'Ajz","Maut","Shamam"],0],
-["Husnudzan artinya ...",["Berburuk sangka","Berbaik sangka","Sombong","Iri hati"],1],
-["Contoh sikap husnudzan kepada teman adalah ...",["Langsung menuduh teman berbohong","Berpikir positif ketika teman belum membalas sapaan","Mengejek teman","Menyebarkan gosip"],1],
-["Orang yang mengumandangkan azan disebut ...",["Imam","Makmum","Muazin","Khatib"],2],
-["Azan dikumandangkan sebagai tanda ...",["Waktu salat telah tiba","Waktu bermain dimulai","Waktu makan siang","Waktu tidur"],0],
-["Nabi Muhammad SAW dilahirkan pada tahun ...",["Tahun Gajah","Tahun Hijrah","Tahun Badar","Tahun Fathu Makkah"],0],
-["Nabi Muhammad SAW lahir di kota ...",["Madinah","Makkah","Thaif","Yerusalem"],1],
-["Ayah Nabi Muhammad SAW bernama ...",["Abu Thalib","Abdul Muthalib","Abdullah","Abu Lahab"],2],
-["Ibu Nabi Muhammad SAW bernama ...",["Aminah","Khadijah","Halimah","Fatimah"],0],
-["Nabi Muhammad SAW mendapat gelar Al-Amin karena beliau ...",["Pandai berdagang","Sangat jujur dan dapat dipercaya","Memiliki banyak harta","Berani berperang"],1]
+const qs=[
+{t:'pg',topic:'Huruf Hijaiyah',q:'Kelompok huruf hijaiyah yang tidak dapat menyambung dengan huruf sesudahnya adalah ....',o:['ا، د، ذ، ر، ز، و','ب، ت، ث، ج، ح، خ','س، ش، ص، ض، ط، ظ','ع، غ، ف، ق، ك، ل'],a:0,e:'Alif, dal, zal, ra, zai, dan wau tidak menyambung ke huruf setelahnya.'},
+{t:'pg',topic:'Huruf Hijaiyah • HOTS',q:'Pada sebuah kata, huruf د berada di tengah. Mengapa bentuk sambungannya terputus dari huruf setelahnya?',o:['Karena د tidak dapat menyambung ke huruf sesudahnya','Karena semua huruf di tengah harus ditulis terpisah','Karena د hanya boleh berada di akhir kata','Karena huruf setelah د pasti berharakat sukun'],a:0,e:'Huruf د dapat tersambung dari huruf sebelumnya, tetapi tidak menyambung ke huruf sesudahnya.'},
+{t:'pg',topic:'Mad Thabi’i',q:'Mad thabi’i dibaca panjang ....',o:['1 harakat','2 harakat','4 harakat','6 harakat'],a:1,e:'Mad thabi’i atau mad asli dibaca sepanjang dua harakat.'},
+{t:'pg',topic:'Mad Thabi’i',q:'Mad thabi’i terjadi apabila ....',o:['huruf berharakat fathah bertemu alif, kasrah bertemu ya sukun, atau dammah bertemu wau sukun','huruf berharakat sukun bertemu tasydid','tanwin bertemu huruf ikhfa','nun sukun bertemu mim'],a:0,e:'Itulah tiga bentuk dasar mad thabi’i.'},
+{t:'pg',topic:'Mad Thabi’i • HOTS',q:'Seorang siswa membaca lafaz قَالَ dengan memanjangkan bunyi “qaa” selama dua harakat. Hukum bacaan pada bagian itu adalah ....',o:['ikhfa','idgham','mad thabi’i','qalqalah'],a:2,e:'Fathah bertemu alif pada قَا menghasilkan mad thabi’i.'},
+{t:'pg',topic:'QS. Al-Kautsar',q:'QS. Al-Kautsar terdiri atas ....',o:['2 ayat','3 ayat','4 ayat','5 ayat'],a:1,e:'Surah Al-Kautsar adalah surah ke-108 dan terdiri dari tiga ayat.'},
+{t:'pg',topic:'QS. Al-Kautsar',q:'Arti kata “Al-Kautsar” yang umum diajarkan adalah ....',o:['waktu subuh','nikmat yang banyak','hari pembalasan','pertolongan manusia'],a:1,e:'Al-Kautsar bermakna nikmat yang banyak; dalam tafsir juga disebut nama telaga/sungai di surga.'},
+{t:'pg',topic:'QS. Al-Kautsar',q:'Pesan utama ayat kedua QS. Al-Kautsar adalah perintah untuk ....',o:['berpuasa setiap hari','mendirikan salat dan berkurban karena Allah','berjalan jauh untuk berdagang','mengumpulkan harta sebanyak-banyaknya'],a:1,e:'Ayat kedua memerintahkan salat dan berkurban sebagai bentuk ibadah kepada Allah.'},
+{t:'pg',topic:'QS. Al-Kautsar • HOTS',q:'Rafi mendapat hadiah yang sangat ia inginkan. Sikap yang paling sesuai dengan pesan QS. Al-Kautsar adalah ....',o:['memamerkan hadiah kepada semua teman','bersyukur kepada Allah dan menggunakan hadiah dengan baik','mengejek teman yang tidak mendapat hadiah','menganggap hadiah itu semata-mata hasil usahanya'],a:1,e:'Nikmat sebaiknya disyukuri dan digunakan untuk kebaikan, bukan untuk kesombongan.'},
+{t:'pg',topic:'Syukur',q:'Contoh bersyukur dengan perbuatan atas nikmat kesehatan adalah ....',o:['menggunakan tubuh untuk membantu dan beribadah','mengeluh karena harus bergerak','sengaja begadang setiap malam','menolak menjaga kebersihan tubuh'],a:0,e:'Syukur dengan perbuatan dilakukan dengan menggunakan nikmat untuk hal yang diridai Allah.'},
+{t:'pg',topic:'Syukur • HOTS',q:'Alya pandai menggambar. Ia ingin menunjukkan rasa syukur atas kemampuannya. Tindakan terbaik adalah ....',o:['merendahkan teman yang belum bisa menggambar','berhenti berlatih agar tidak sombong','mengembangkan kemampuan dan membuat karya yang bermanfaat','mengaku bahwa kepandaiannya tidak membutuhkan pertolongan Allah'],a:2,e:'Mengembangkan bakat untuk hal bermanfaat merupakan bentuk syukur atas karunia Allah.'},
+{t:'pg',topic:'Sifat Wajib Allah',q:'Sifat wajib Allah yang berarti “ada” adalah ....',o:['Qidam','Wujud','Baqa','Wahdaniyah'],a:1,e:'Wujud berarti Allah Maha Ada.'},
+{t:'pg',topic:'Sifat Wajib Allah',q:'Allah bersifat Baqa, artinya ....',o:['Maha Mendengar','Maha Melihat','Maha Kekal','Maha Berfirman'],a:2,e:'Baqa berarti kekal, tidak berakhir.'},
+{t:'pg',topic:'Sifat Mustahil Allah',q:'Sifat mustahil bagi Allah yang merupakan lawan dari Wujud adalah ....',o:['Adam','Huduts','Fana','Ta’addud'],a:0,e:'Adam berarti tidak ada, mustahil bagi Allah. Lawan Wujud adalah Adam.'},
+{t:'pg',topic:'Sifat Mustahil Allah • HOTS',q:'Ada orang berkata bahwa Allah membutuhkan bantuan makhluk agar tetap kuat. Pernyataan ini bertentangan dengan sifat wajib Allah, yaitu ....',o:['Qudrat (Maha Kuasa)','Sama’ (Maha Mendengar)','Kalam (Maha Berfirman)','Bashar (Maha Melihat)'],a:0,e:'Allah Maha Kuasa dan tidak membutuhkan bantuan siapa pun. Dalam daftar sifat mustahil, Allah juga mustahil bersifat lemah (ajzun).'},
+{t:'pg',topic:'Husnudzan',q:'Husnudzan berarti ....',o:['berprasangka buruk','berbaik sangka','merasa paling benar','membicarakan kekurangan orang'],a:1,e:'Husnudzan adalah berprasangka baik kepada Allah dan sesama dengan tetap bijaksana.'},
+{t:'pg',topic:'Husnudzan • HOTS',q:'Temanmu belum membalas sapaan ketika berpapasan. Sikap husnudzan yang tepat adalah ....',o:['langsung menuduhnya sombong','menyebarkan cerita bahwa ia tidak sopan','berpikir mungkin ia belum melihat atau sedang memikirkan sesuatu','tidak mau berteman selamanya'],a:2,e:'Kita tidak terburu-buru menilai buruk; bisa jadi ada alasan yang belum kita ketahui.'},
+{t:'pg',topic:'Muazin',q:'Muazin adalah orang yang bertugas ....',o:['memimpin doa setelah makan','mengumandangkan azan sebagai tanda masuk waktu salat','menjadi imam setiap salat','membersihkan masjid saja'],a:1,e:'Muazin mengumandangkan azan untuk memberitahukan masuknya waktu salat.'},
+{t:'pg',topic:'Muazin • HOTS',q:'Ketika azan berkumandang, sikap yang paling tepat bagi seorang muslim adalah ....',o:['terus bercanda dengan suara keras','mengecilkan perhatian dan menghormati azan, lalu menjawab seruannya','menyalakan musik lebih keras','mengejek suara muazin'],a:1,e:'Menghormati azan dan menjawab seruannya merupakan adab yang baik.'},
+{t:'pg',topic:'Kelahiran Nabi Muhammad',q:'Nabi Muhammad saw. dilahirkan di kota ....',o:['Madinah','Makkah','Thaif','Yerusalem'],a:1,e:'Nabi Muhammad saw. lahir di Makkah.'},
+{t:'pg',topic:'Kelahiran Nabi Muhammad',q:'Nabi Muhammad saw. lahir pada Tahun Gajah. Tahun itu dikenal dengan peristiwa ....',o:['pembangunan Masjid Nabawi','pasukan bergajah yang hendak menyerang Ka’bah','perang Badar','hijrah kaum muslimin ke Madinah'],a:1,e:'Tahun Gajah dikaitkan dengan peristiwa pasukan bergajah yang dipimpin Abrahah menuju Ka’bah.'},
+{t:'pg',topic:'Keluarga Nabi Muhammad',q:'Ayah Nabi Muhammad saw. bernama ....',o:['Abu Thalib','Abdullah','Abdul Muthalib','Abu Lahab'],a:1,e:'Ayah Nabi Muhammad saw. adalah Abdullah bin Abdul Muthalib.'},
+{t:'pg',topic:'Keluarga Nabi Muhammad',q:'Ibu Nabi Muhammad saw. bernama ....',o:['Aminah binti Wahb','Khadijah binti Khuwailid','Halimah as-Sa’diyah','Fatimah az-Zahra'],a:0,e:'Ibu Nabi Muhammad saw. adalah Aminah binti Wahb.'},
+{t:'pg',topic:'Keluarga Nabi Muhammad • HOTS',q:'Nabi Muhammad saw. menjadi yatim sebelum lahir karena ayah beliau wafat ketika beliau masih dalam kandungan. Setelah ibunya wafat, beliau diasuh oleh ....',o:['Abu Lahab lalu Bilal','Abdul Muthalib lalu Abu Thalib','Hamzah lalu Umar','Abu Bakar lalu Utsman'],a:1,e:'Setelah Aminah wafat, Nabi diasuh kakeknya Abdul Muthalib, kemudian pamannya Abu Thalib.'},
+{t:'pg',topic:'Jujur • HOTS',q:'Saat bermain, Fikri tidak sengaja memecahkan penggaris milik kelas. Tidak ada yang melihat. Sikap jujur yang sebaiknya dilakukan Fikri adalah ....',o:['menyembunyikan penggaris','menyalahkan teman lain','mengakui perbuatannya dan meminta maaf','pulang sebelum ditanya'],a:2,e:'Jujur berarti berkata dan bertindak sesuai kenyataan serta berani bertanggung jawab.'},
+{t:'is',topic:'Huruf Hijaiyah',q:'Tuliskan dua contoh huruf hijaiyah yang tidak dapat menyambung dengan huruf sesudahnya!',keys:['ا د','د ر','ر ز','ز و','ا و','ا ر','د ذ','ذ ر'],e:'Contoh hurufnya: ا، د، ذ، ر، ز، و. Sebutkan dua huruf yang benar.'},
+{t:'is',topic:'Mad Thabi’i',q:'Berapa harakat panjang bacaan mad thabi’i?',keys:['2','dua','dua harakat','2 harakat'],e:'Mad thabi’i dibaca dua harakat.'},
+{t:'is',topic:'QS. Al-Kautsar',q:'Berapa jumlah ayat dalam QS. Al-Kautsar?',keys:['3','tiga','tiga ayat','3 ayat'],e:'QS. Al-Kautsar terdiri dari tiga ayat.'},
+{t:'is',topic:'Syukur • HOTS',q:'Sebutkan satu contoh bersyukur dengan lisan dan satu contoh bersyukur dengan perbuatan!',keys:[],manual:true,e:'Contoh lisan: mengucapkan alhamdulillah. Contoh perbuatan: menggunakan nikmat untuk beribadah atau menolong.'},
+{t:'is',topic:'Sifat Wajib Allah',q:'Apa arti sifat wajib Allah “Wahdaniyah”?',keys:['esa','maha esa','tunggal','allah maha esa'],e:'Wahdaniyah berarti Allah Maha Esa, satu dan tidak ada sekutu bagi-Nya.'},
+{t:'is',topic:'Sifat Mustahil Allah',q:'Apa arti sifat mustahil “Adam” bagi Allah?',keys:['tidak ada','tiada','mustahil tidak ada','tidak wujud'],e:'Adam berarti tidak ada; hal itu mustahil bagi Allah karena Allah bersifat Wujud.'},
+{t:'is',topic:'Husnudzan • HOTS',q:'Kamu melihat teman datang terlambat. Tuliskan satu contoh kalimat atau sikap husnudzan kepadanya!',keys:[],manual:true,e:'Contoh: “Mungkin ia mengalami kendala di jalan. Aku akan bertanya dengan baik, bukan langsung menuduh.”'},
+{t:'is',topic:'Muazin',q:'Apa tugas utama seorang muazin?',keys:['mengumandangkan azan','menyerukan azan','mengumandangkan adzan','menyerukan adzan'],e:'Muazin bertugas mengumandangkan azan sebagai tanda masuk waktu salat.'},
+{t:'is',topic:'Kelahiran Nabi Muhammad',q:'Di kota manakah Nabi Muhammad saw. dilahirkan?',keys:['makkah','mekkah'],e:'Nabi Muhammad saw. dilahirkan di Makkah.'},
+{t:'is',topic:'Keluarga Nabi Muhammad',q:'Siapakah nama kakek Nabi Muhammad saw. yang mengasuh beliau setelah ibunya wafat?',keys:['abdul muthalib','abdul-muthalib','syaibah'],e:'Kakek Nabi yang mengasuh beliau setelah Aminah wafat adalah Abdul Muthalib.'},
+{t:'is',topic:'Jujur • HOTS',q:'Mengapa kita harus tetap berkata jujur meskipun tidak ada orang yang melihat? Jawab dengan satu alasan!',keys:[],manual:true,e:'Contoh: karena Allah selalu mengetahui perbuatan kita; kejujuran juga membangun kepercayaan dan membuat hati tenang.'}
 ];
-const short = [
-["Enam huruf hijaiyah yang tidak dapat disambung dengan huruf sesudahnya adalah ...",["ا د ذ ر ز و","ا، د، ذ، ر، ز، و","alif, dal, dzal, ra, zai, wau"]],
-["Mad thabi'i dibaca panjang sebanyak ... harakat.",["2","dua","2 harakat","dua harakat"]],
-["Surah Al-Kautsar terdiri dari ... ayat.",["3","tiga","3 ayat","tiga ayat"]],
-["Nama surah Al-Kautsar diambil dari kata Al-Kautsar yang berarti ...",["nikmat yang banyak","nikmat banyak","karunia yang banyak"]],
-["Ketika mendapatkan nikmat dari Allah, kita mengucapkan ...",["alhamdulillah","hamdalah"]],
-["Sifat wajib Allah yang berarti Allah Maha Melihat adalah ...",["bashar","bashor"]],
-["Lawan dari sifat wajib Allah Qudrat adalah sifat mustahil ...",["ajz","'ajz","ajzu"]],
-["Orang yang bertugas mengumandangkan azan disebut ...",["muazin","muadzin"]],
-["Nabi Muhammad SAW lahir pada tahun ...",["gajah","tahun gajah"]],
-["Ibu dan ayah Nabi Muhammad SAW bernama ... dan ...",["aminah dan abdullah","aminah, abdullah","abdullah dan aminah","abdullah, aminah"]]
-];
-const letters=["A","B","C","D"];
-let submitted=false;
-function render(){
-  document.getElementById("mcQuestions").innerHTML=mc.map((q,i)=>`<div class="question" id="mq${i}"><div class="qtitle"><span class="number">${i+1}</span>${q[0]}</div><div class="options">${q[1].map((o,j)=>`<label class="option" id="mo${i}_${j}"><input type="radio" name="mc${i}" value="${j}" onchange="updateProgress()"> <span><b>${letters[j]}.</b> ${o}</span></label>`).join("")}</div><div class="feedback" id="mf${i}"></div></div>`).join("");
-  document.getElementById("shortQuestions").innerHTML=short.map((q,i)=>`<div class="question" id="sq${i}"><div class="qtitle"><span class="number">${i+26}</span>${q[0]}</div><input type="text" id="sa${i}" placeholder="Tulis jawaban di sini..." oninput="updateProgress()"><div class="feedback" id="sf${i}"></div></div>`).join("");
-  updateProgress();
-}
-function updateProgress(){
- const a=mc.filter((q,i)=>document.querySelector(`input[name="mc${i}"]:checked`)).length;
- const b=short.filter((q,i)=>document.getElementById(`sa${i}`).value.trim()).length;
- document.getElementById("mcCount").textContent=`${a}/25 dijawab`;
- document.getElementById("shortCount").textContent=`${b}/10 dijawab`;
- document.getElementById("mcBar").style.width=(a/25*100)+"%";
- document.getElementById("shortBar").style.width=(b/10*100)+"%";
-}
-function norm(s){return s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[.,،؛:!?'"“”‘’]/g,"").replace(/\s+/g," ").trim()}
-function gradeQuiz(){
- if(submitted)return;
- const mcDone=mc.filter((q,i)=>document.querySelector(`input[name="mc${i}"]:checked`)).length;
- const shDone=short.filter((q,i)=>document.getElementById(`sa${i}`).value.trim()).length;
- if(mcDone!==25||shDone!==10){alert("Masih ada soal yang belum dijawab. Lengkapi semua 35 soal terlebih dahulu ya!");return}
- let mcCorrect=0,shCorrect=0;
- mc.forEach((q,i)=>{
-   const chosen=Number(document.querySelector(`input[name="mc${i}"]:checked`).value);
-   q[1].forEach((_,j)=>{const el=document.getElementById(`mo${i}_${j}`);if(j===q[2])el.classList.add("correct");else if(j===chosen)el.classList.add("wrong")});
-   const ok=chosen===q[2];if(ok)mcCorrect++;
-   const f=document.getElementById(`mf${i}`);f.textContent=ok?"✓ Benar":"✗ Jawaban yang tepat: "+letters[q[2]]+". "+q[1][q[2]];f.className="feedback "+(ok?"good":"bad");
- });
- short.forEach((q,i)=>{
-   const answer=norm(document.getElementById(`sa${i}`).value);
-   const ok=q[1].some(x=>norm(x)===answer);
-   if(ok)shCorrect++;
-   const f=document.getElementById(`sf${i}`);f.textContent=ok?"✓ Benar":"✗ Contoh jawaban: "+q[1][0];f.className="feedback "+(ok?"good":"bad");
- });
- const score=mcCorrect*2+shCorrect*5;
- let rank=score>=90?"Bintang PAI ⭐":score>=80?"Anak Saleh Hebat 🌟":score>=70?"Pejuang Ilmu 💪":score>=60?"Semangat Belajar 🌱":"Ayo Berlatih Lagi! 📖";
- document.getElementById("score").textContent=score+"/100";
- document.getElementById("rank").textContent=rank;
- document.getElementById("summary").textContent=`Pilihan ganda benar ${mcCorrect}/25 • Isian singkat benar ${shCorrect}/10.`;
- document.getElementById("key").innerHTML="<b>Catatan:</b> Penilaian isian singkat menggunakan kecocokan jawaban. Jika jawabanmu benar tetapi berbeda penulisan, mintalah orang tua memeriksanya secara manual.";
- document.getElementById("result").classList.add("show");
- document.getElementById("result").scrollIntoView({behavior:"smooth",block:"center"});
- submitted=true;document.getElementById("checkBtn").disabled=true;
-}
-function resetQuiz(){if(!confirm("Yakin ingin mengulang kuis dari awal?"))return;submitted=false;document.getElementById("result").classList.remove("show");document.getElementById("checkBtn").disabled=false;render();window.scrollTo({top:0,behavior:"smooth"})}
-render();
-</script>
-</body>
-</html>
+let idx=0,answers=Array(qs.length).fill(null),checked=Array(qs.length).fill(false),earned=Array(qs.length).fill(0);
+const $=id=>document.getElementById(id);
+function begin(){$('start').classList.add('hidden');$('quiz').classList.remove('hidden');render()}
+function norm(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?;:'"“”]/g,'').replace(/\s+/g,' ').trim()}
+function render(){let q=qs[idx];$('sectionName').textContent=q.t==='pg'?'Pilihan Ganda':'Isian Singkat';$('counter').textContent=`Soal ${idx+1} dari ${qs.length}`;$('bar').style.width=((idx+1)/qs.length*100)+'%';
+let h=`<span class="tag">${q.topic}</span><div class="question">${idx+1}. ${q.q}</div>`;
+if(q.t==='pg')h+='<div class="options">'+q.o.map((v,i)=>`<button class="option ${answers[idx]===i?'selected':''}" ${checked[idx]?'disabled':''} onclick="selectOption(${i})">${String.fromCharCode(65+i)}. ${v}</button>`).join('')+'</div>';
+else h+=`<textarea id="written" placeholder="Tuliskan jawabanmu..." ${checked[idx]?'disabled':''}>${answers[idx]||''}</textarea><div class="small">Jawablah dengan singkat, jelas, dan tepat.</div>`;
+$('content').innerHTML=h;$('feedback').className='feedback';$('feedback').textContent='';if(checked[idx])showFeedback();$('prev').disabled=idx===0;$('check').classList.toggle('hidden',checked[idx]);$('next').classList.toggle('hidden',!checked[idx]);$('next').textContent=idx===qs.length-1?'Lihat Hasil':'Berikutnya →'}
+function selectOption(i){if(checked[idx])return;answers[idx]=i;render()}
+function checkAnswer(){let q=qs[idx];if(q.t==='is')answers[idx]=$('written').value.trim();if(answers[idx]===null||answers[idx]===''){alert('Pilih atau isi jawaban terlebih dahulu.');return}checked[idx]=true;
+if(q.t==='pg')earned[idx]=answers[idx]===q.a?2:0;else if(q.manual)earned[idx]=0;else earned[idx]=q.keys.some(k=>norm(answers[idx])===norm(k)||norm(answers[idx]).includes(norm(k)))?5:0;render()}
+function showFeedback(){let q=qs[idx],f=$('feedback');f.className='feedback '+(earned[idx]>0?'good':'bad');if(q.manual)f.textContent='Jawaban tersimpan dan perlu diperiksa guru/orang tua. '+q.e;else f.textContent=(earned[idx]>0?'Tepat! ':'Belum tepat. ')+q.e}
+function move(d){if(d===1&&idx===qs.length-1){finish();return}idx=Math.max(0,Math.min(qs.length-1,idx+d));render()}
+function finish(){let total=earned.reduce((a,b)=>a+b,0),manual=qs.filter(q=>q.manual).length;$('quiz').classList.add('hidden');$('result').classList.remove('hidden');$('score').textContent=total+'/100';$('summary').textContent=`Kamu menyelesaikan 35 soal. ${manual} soal isian terbuka perlu diperiksa guru/orang tua dan belum masuk nilai otomatis.`}
+function showReview(){let r=$('review');r.classList.toggle('hidden');if(!r.dataset.ready){r.innerHTML='<h2>Pembahasan Jawaban</h2>'+qs.map((q,i)=>`<div class="review-item"><b>${i+1}. ${q.q}</b><div class="small">Jawabanmu: ${q.t==='pg'?(answers[i]===null?'Belum dijawab':q.o[answers[i]]):(answers[i]||'Belum dijawab')}</div><div class="small">Kunci/pembahasan: ${q.t==='pg'?q.o[q.a]:q.e}</div></div>`).join('');r.dataset.ready='1'}}
+function restart(){idx=0;answers=Array(qs.length).fill(null);checked=Array(qs.length).fill(false);earned=Array(qs.length).fill(0);$('result').classList.add('hidden');$('review').classList.add('hidden');$('review').dataset.ready='';$('quiz').classList.remove('hidden');render()}
+</script></body></html>
