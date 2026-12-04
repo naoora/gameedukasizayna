@@ -35,14 +35,15 @@
       margin-bottom: 12px;
     }
     h1 {
-      font-size: 26px;
+      font-size: 24px;
       color: #245f49;
       margin-bottom: 8px;
+      line-height: 1.3;
     }
     p {
       color: #66756d;
       font-size: 15px;
-      margin-bottom: 28px;
+      margin-bottom: 26px;
     }
     .menu-list {
       display: flex;
@@ -54,7 +55,7 @@
       align-items: center;
       justify-content: space-between;
       text-decoration: none;
-      padding: 18px 22px;
+      padding: 16px 20px;
       border-radius: 16px;
       font-weight: 600;
       font-size: 16px;
@@ -72,6 +73,14 @@
       background: linear-gradient(135deg, #2b5876, #4e89ae);
       color: #ffffff;
     }
+    .btn-ipas {
+      background: linear-gradient(135deg, #d97706, #f59e0b);
+      color: #ffffff;
+    }
+    .btn-pancasila {
+      background: linear-gradient(135deg, #b91c1c, #ef4444);
+      color: #ffffff;
+    }
     .game-info {
       text-align: left;
     }
@@ -83,7 +92,7 @@
       display: block;
       font-size: 13px;
       font-weight: 400;
-      opacity: 0.9;
+      opacity: 0.92;
       margin-top: 2px;
     }
     .arrow {
@@ -94,7 +103,7 @@
 <body>
   <div class="container">
     <div class="header-icon">🎮</div>
-    <h1>Selamat datang di Portal Game Edukasi Zayna</h1>
+    <h1>Selamat datang Zayna... Semangat Mengisi Soal, Jangan Lupa Berdoa Terlebih Dahulu yaa...</h1>
     <p>Silakan pilih mata pelajaran di bawah ini untuk mulai bermain!</p>
 
     <div class="menu-list">
@@ -110,6 +119,22 @@
         <div class="game-info">
           <span class="game-title">📚 Game Bahasa Indonesia</span>
           <span class="game-sub">Petualangan Bahasa Indonesia</span>
+        </div>
+        <span class="arrow">➔</span>
+      </a>
+
+      <a href="./ipas/" class="game-btn btn-ipas">
+        <div class="game-info">
+          <span class="game-title">🔬 Game IPAS</span>
+          <span class="game-sub">Petualangan IPAS</span>
+        </div>
+        <span class="arrow">➔</span>
+      </a>
+
+      <a href="./pancasila/" class="game-btn btn-pancasila">
+        <div class="game-info">
+          <span class="game-title">🦅 Game Pendidikan Pancasila</span>
+          <span class="game-sub">Petualangan Pancasila</span>
         </div>
         <span class="arrow">➔</span>
       </a>
