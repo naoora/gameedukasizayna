@@ -1,0 +1,89 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Kuis PAI Kelas 3</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@700&family=Baloo+2:wght@600;800&family=Nunito:wght@500;700&display=swap">
+<style>
+/* Satu kolom, satu soal per layar */
+:root{--bg:#eef6f4;--card:#fff;--fg:#14332f;--muted:#51706b;--accent:#0b7a6a;--on:#fff;--line:#bfd9d3;--ok:#d7f2dc;--okl:#23803a;--no:#fde0dc;--nol:#b83a2b}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e1f1d;--card:#17302c;--fg:#e8f4f1;--muted:#9dbdb7;--accent:#4fd1bb;--on:#062420;--line:#315a53;--ok:#1d4a2b;--okl:#6fd68a;--no:#52231d;--nol:#ff8f7f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0e1f1d;--card:#17302c;--fg:#e8f4f1;--muted:#9dbdb7;--accent:#4fd1bb;--on:#062420;--line:#315a53;--ok:#1d4a2b;--okl:#6fd68a;--no:#52231d;--nol:#ff8f7f;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:500 17px/1.55 Nunito,system-ui,sans-serif}
+main{max-width:34rem;margin:0 auto;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2{font-family:"Baloo 2",system-ui,sans-serif;line-height:1.2;margin:0 0 12px;text-wrap:balance}
+h1{font-size:2rem;color:var(--accent)}h2{font-size:1.35rem}
+.card{background:var(--card);border:2px solid var(--line);border-radius:18px;padding:20px}
+.meta{color:var(--muted);font-size:.9rem;margin:0 0 8px}
+.bar{height:10px;background:var(--line);border-radius:9px;margin-bottom:16px;overflow:hidden}.bar i{display:block;height:100%;background:var(--accent)}
+.ar{font-family:Amiri,serif;font-size:1.7em;line-height:1.4}
+button,input{font:700 1rem Nunito,system-ui,sans-serif;border-radius:12px;border:2px solid var(--line);padding:12px 16px;background:var(--card);color:var(--fg);width:100%;box-sizing:border-box}
+button{cursor:pointer;text-align:left;margin-top:10px}button:disabled{cursor:default}
+button.main{background:var(--accent);border-color:var(--accent);color:var(--on);text-align:center}
+button.ok{background:var(--ok);border-color:var(--okl)}button.no{background:var(--no);border-color:var(--nol)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.fb{margin-top:14px;font-weight:700}
+.score{font:800 4rem "Baloo 2",system-ui,sans-serif;color:var(--accent);text-align:center;margin:0}
+li{margin-bottom:10px}details{margin-top:10px}summary{cursor:pointer;font-weight:700;color:var(--accent)}
+</style>
+<main id="app"></main>
+<script>
+// [soal, [pilihan], indeks benar]
+const PG=[
+["Huruf yang tidak bisa disambung dengan huruf sesudahnya adalah …",["ب","د","س"],1],
+["Mad thabi'i dibaca panjang …",["2 harakat","4 harakat","6 harakat"],0],
+["Contoh bacaan mad thabi'i adalah …",["مِنْ","قَالَ","قُلْ"],1],
+["Jumlah ayat QS. Al-Kautsar adalah …",["3","4","5"],0],
+["Al-Kautsar artinya …",["Waktu pagi","Nikmat yang banyak","Pertolongan"],1],
+["Bersyukur dengan lisan dilakukan dengan mengucapkan …",["Astagfirullah","Alhamdulillah","Innalillahi"],1],
+["Allah bersifat Qidam, artinya …",["Terdahulu","Kekal","Ada"],0],
+["Sifat mustahil dari Baqa' adalah …",["'Adam","Huduts","Fana'"],2],
+["Saat teman tidak membalas sapaan, sikap husnudzan adalah …",["Marah kepadanya","Mengira ia tidak mendengar","Menjauhinya"],1],
+["Orang yang mengumandangkan azan disebut …",["Imam","Khatib","Muazin"],2],
+["Nabi Muhammad saw. lahir pada Tahun …",["Gajah","Unta","Hijrah"],0],
+["Ibu kandung Nabi Muhammad saw. bernama …",["Halimah","Aminah","Khadijah"],1],
+["Setelah kakeknya wafat, Nabi diasuh oleh …",["Abu Thalib","Abu Lahab","Abbas"],0],
+["Nabi Muhammad saw. mendapat gelar Al-Amin karena …",["Kaya","Dapat dipercaya","Kuat"],1],
+["Menemukan uang di kelas, sebaiknya kita …",["Menyimpannya","Membelanjakannya","Menyerahkannya kepada guru"],2]];
+// [soal, jawaban tampil, ejaan yang diterima (tanpa spasi/tanda baca)]
+const ISIAN=[
+["Mad thabi'i terjadi jika wau sukun terletak sesudah harakat …","Dammah",["dammah","damah","dhammah","dhamah","dommah","domah","dlammah"]],
+["QS. Al-Kautsar ayat 2 memerintahkan kita untuk salat dan …","Berkurban",["berkurban","kurban","berqurban","qurban","berkorban"]],
+["Sifat wajib Wujud artinya …","Ada",["ada"]],
+["Lawan dari husnudzan adalah …","Su'udzan",["suudzan","suudzon","suuzan","suuzon","suudhan","suudhon","buruksangka","berburuksangka"]],
+["Muazin pertama dalam Islam adalah …","Bilal bin Rabah",["bilal","bilalbinrabah","bilalbinrabbah"]],
+["Ayah Nabi Muhammad saw. bernama …","Abdullah",["abdullah","abdulah","abdullahbinabdulmuththalib","abdullahbinabdulmuthalib","abdullahbinabdulmutholib"]]];
+const URAIAN=[
+["Sebutkan 6 huruf hijaiyah yang tidak bisa disambung dengan huruf sesudahnya!","Alif, dal, dzal, ra, zai, wau."],
+["Berikan 3 contoh wujud syukur kepada Allah!","Contoh: mengucap hamdalah, rajin salat, berbagi dengan sesama."],
+["Sebutkan 3 sifat wajib Allah beserta sifat mustahilnya!","Contoh: Wujud – 'Adam, Qidam – Huduts, Baqa' – Fana'."],
+["Mengapa tahun kelahiran Nabi disebut Tahun Gajah?","Karena pada tahun itu pasukan bergajah Abrahah menyerang Ka'bah."],
+["Sebutkan 2 manfaat bersikap jujur!","Contoh: dipercaya orang lain dan hati menjadi tenang."]];
+
+const app=document.getElementById('app'),total=PG.length+ISIAN.length;
+let i=0,benar=0,salah=[];
+const ar=s=>s.replace(/[؀-ۿ]+/g,'<span class="ar" lang="ar" dir="rtl">$&</span>');
+const norm=s=>s.toLowerCase().replace(/[^a-z]/g,'');
+function el(h){app.innerHTML=h;window.scrollTo(0,0)}
+function mulai(){i=0;benar=0;salah=[];
+ el(`<div class="card"><h1>Kuis PAI Kelas 3</h1><p>Latihan ASAS: ${PG.length} pilihan ganda dan ${ISIAN.length} isian singkat. Di akhir ada ${URAIAN.length} soal uraian untuk latihan.</p><p class="meta">Bismillah, kerjakan dengan jujur ya!</p><button class="main" id="go">Mulai kuis</button></div>`);
+ go.onclick=soal}
+function soal(){
+ const isPG=i<PG.length,q=isPG?PG[i]:ISIAN[i-PG.length];
+ el(`<p class="meta">Soal ${i+1} dari ${total} · ${isPG?'Pilihan ganda':'Isian singkat'}</p><div class="bar"><i style="width:${i/total*100}%"></i></div><div class="card"><h2>${ar(q[0])}</h2><div id="opsi"></div><div class="fb" id="fb" role="status"></div><button class="main" id="next" hidden>${i+1<total?'Soal berikutnya':'Lihat nilai'}</button></div>`);
+ next.onclick=()=>{i++;i<total?soal():hasil()};
+ if(isPG){q[1].forEach((t,k)=>{const b=document.createElement('button');b.innerHTML='abc'[k]+'. '+ar(t);
+   b.onclick=()=>{[...opsi.children].forEach(x=>x.disabled=true);opsi.children[q[2]].classList.add('ok');if(k!==q[2])b.classList.add('no');nilai(k===q[2],q[0],q[1][q[2]])};opsi.append(b)})}
+ else{opsi.innerHTML='<form id="f"><input id="jawab" autocomplete="off" aria-label="Jawabanmu" placeholder="Tulis jawabanmu"><button class="main" id="cek">Periksa jawaban</button></form>';
+   f.onsubmit=e=>{e.preventDefault();if(!norm(jawab.value)||jawab.disabled)return;jawab.disabled=cek.disabled=true;nilai(q[2].includes(norm(jawab.value)),q[0],q[1])}}
+}
+function nilai(ok,s,kunci){
+ if(ok)benar++;else salah.push([s,kunci]);
+ fb.innerHTML=ok?'✓ Benar, masya Allah!':'✗ Belum tepat. Jawabannya: '+ar(kunci);
+ fb.style.color=ok?'var(--okl)':'var(--nol)';next.hidden=false}
+function hasil(){
+ const n=Math.round(benar/total*100);
+ el(`<div class="card"><h2>Nilaimu</h2><p class="score">${n}</p><p style="text-align:center">${benar} benar dari ${total} soal. ${n>=80?'Hebat, pertahankan!':n>=60?'Bagus, ayo sedikit lagi!':'Tidak apa-apa, baca lagi materinya lalu coba ulang.'}</p>${salah.length?'<h2>Pelajari lagi</h2><ul>'+salah.map(x=>`<li>${ar(x[0])}<br><b>${ar(x[1])}</b></li>`).join('')+'</ul>':''}<button class="main" id="ulang">Ulangi kuis</button></div>
+ <div class="card" style="margin-top:16px"><h2>Latihan uraian</h2><p class="meta">Jawab secara lisan atau di buku, lalu cocokkan. Bagian ini tidak dinilai.</p><ol>${URAIAN.map(u=>`<li>${u[0]}<details><summary>Lihat jawaban</summary>${u[1]}</details></li>`).join('')}</ol></div>`);
+ ulang.onclick=mulai}
+mulai();
+</script>
+
+</body></html>
