@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>English Adventure - Grade 3</title>
+<style>
+:root{--navy:#29456f;--blue:#5279b8;--mint:#eaf7f1;--gold:#fff2d5;--ink:#27364b;--muted:#69788d}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#eef5ff,#fff8e9);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.55}
+.wrap{max-width:900px;margin:auto;padding:22px 15px 48px}.hero,.card{background:#fff;border:1px solid #e5ebf3;border-radius:22px;box-shadow:0 7px 24px #24395b10}
+.hero{text-align:center;padding:26px 20px}.hero .emoji{font-size:42px}h1{color:var(--navy);font-size:clamp(26px,5vw,38px);margin:5px 0}.hero p{color:var(--muted);max-width:650px;margin:8px auto}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}.pill{background:#edf3ff;color:#385b91;padding:6px 12px;border-radius:30px;font-weight:750;font-size:13px}
+.card{padding:21px;margin-top:15px}.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}.bar{height:9px;background:#e9eef5;border-radius:20px;overflow:hidden;margin-top:10px}.fill{height:100%;width:0;background:linear-gradient(90deg,#5279b8,#75bca0);transition:.2s}
+.topic{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6480ad;font-weight:850;margin:4px 0}.question{font-size:19px;font-weight:750;margin:6px 0 16px}.translation{display:block;font-size:14px;color:var(--muted);font-weight:450;margin-top:5px}.hots{font-size:11px;background:var(--gold);color:#875d12;border-radius:7px;padding:3px 7px;margin-left:5px;vertical-align:middle}
+.options{display:grid;gap:10px}.option{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #e1e8f1;border-radius:13px;padding:12px;cursor:pointer}.option:hover,.option.selected{border-color:var(--blue);background:#f2f6ff}.option input{margin-top:5px;accent-color:var(--blue)}
+input[type=text]{width:100%;padding:13px;border:1.5px solid #dce4ef;border-radius:12px;font:inherit}input[type=text]:focus{outline:2px solid #cbd9f3;border-color:var(--blue)}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}.feedback{display:none;padding:12px;border-radius:12px;margin-top:14px;font-size:14px}.feedback.good{display:block;background:var(--mint);color:#216344}.feedback.bad{display:block;background:#fff0ef;color:#963d3d}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf1f7;color:#40516c}.btn:disabled{opacity:.4;cursor:not-allowed}
+.result{display:none;text-align:center}.score{font-size:48px;font-weight:900;color:var(--navy)}.review{text-align:left;margin-top:20px}.item{padding:13px 0;border-bottom:1px solid #edf0f5}.goodtxt{color:#24734e}.badtxt{color:#b04444}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:560px){.card{padding:17px}.hero{padding:22px 15px}.question{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="emoji">👋 💬 🌈</div>
+ <h1>English Adventure!</h1>
+ <p><b>Grade 3 – Greetings & Introducing Yourself</b></p>
+ <p>Let's learn how to greet people and introduce ourselves in English. Read carefully and have fun!</p>
+ <div class="pills"><span class="pill">25 Multiple Choice</span><span class="pill">10 Short Answers</span><span class="pill">HOTS Challenge</span></div>
+ <p class="hint">Pilihan ganda: 2 poin per soal. Isian singkat: 5 poin per soal. Total nilai: 100.</p>
+</header>
+<div id="quiz">
+ <div class="card">
+  <div class="meta"><span id="counter">Question 1 of 35</span><span id="kind">Multiple Choice</span></div>
+  <div class="bar"><div class="fill" id="progress"></div></div>
+ </div>
+ <div class="card">
+  <div class="topic" id="topic"></div>
+  <div class="question" id="question"></div>
+  <div id="answerArea"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="actions">
+   <button class="btn secondary" id="prev" onclick="move(-1)">← Sebelumnya</button>
+   <button class="btn primary" id="check" onclick="checkAnswer()">Periksa Jawaban</button>
+   <button class="btn primary" id="next" onclick="move(1)">Berikutnya →</button>
+  </div>
+ </div>
+</div>
+<div class="card result" id="result">
+ <div style="font-size:44px">🏆</div><h2>Great job! You did it!</h2>
+ <div class="score" id="score"></div><div id="summary"></div>
+ <p class="hint">Nilai dihitung otomatis berdasarkan jawaban yang cocok dengan kunci. Cek pembahasan untuk belajar kembali.</p>
+ <div class="actions" style="justify-content:center"><button class="btn primary" onclick="restart()">Play Again</button></div>
+ <div class="review" id="review"></div>
+</div>
+<div class="footer">Keep learning, keep smiling, and be confident! ⭐</div>
+</div>
+<script>
+const questions = [
+{type:'mc',topic:'Greetings',q:'You meet your teacher in the morning. What should you say?',opts:['Good night','Good morning','Goodbye','Good afternoon'],a:1,exp:'Say “Good morning” when you meet someone in the morning.'},
+{type:'mc',topic:'Greetings',q:'Your friend says, “Hello!” What is a good response?',opts:['Hello!','Good night!','I am ten.','See you yesterday.'],a:0,exp:'You can answer a greeting with “Hello!” or “Hi!”'},
+{type:'mc',topic:'Greetings',q:'Which greeting is suitable for the afternoon?',opts:['Good morning','Good afternoon','Good night','Goodbye'],a:1,exp:'“Good afternoon” is used in the afternoon.'},
+{type:'mc',topic:'Greetings',q:'It is time to go home. You want to say goodbye. You say ....',opts:['Good morning','Nice to meet you','Goodbye','How are you?'],a:2,exp:'“Goodbye” is used when you leave.'},
+{type:'mc',topic:'Greetings',q:'Your friend asks, “How are you?” What can you answer?',opts:['I am fine, thank you.','My name is Rina.','Goodbye.','I am from Bandung.'],a:0,exp:'“I am fine, thank you” is a polite response to “How are you?”'},
+{type:'mc',topic:'Greetings',q:'Which expression means “Sampai jumpa lagi”?',opts:['Good evening','See you later','Good morning','Thank you'],a:1,exp:'“See you later” means sampai jumpa lagi.'},
+{type:'mc',topic:'Greetings',q:'You meet your neighbor at 7 p.m. Which greeting is suitable?',opts:['Good morning','Good afternoon','Good evening','Goodbye'],a:2,exp:'“Good evening” is a greeting commonly used in the evening.'},
+{type:'mc',topic:'Greetings',q:'Which one is NOT a greeting?',opts:['Hi','Hello','Good morning','Pencil'],a:3,exp:'“Pencil” is the name of an object, not a greeting.'},
+{type:'mc',topic:'Greetings',q:'A polite way to ask someone’s condition is ....',opts:['What is your name?','How are you?','Where is my bag?','How old are you?'],a:1,exp:'“How are you?” asks how someone is.'},
+{type:'mc',topic:'Greetings',q:'(HOTS) You arrive at school at 7 a.m. Your teacher is already there. Which sentence is the most polite?',opts:['Hey, you!','Good morning, Miss.','Good night, Miss.','See you, Miss.'],a:1,exp:'“Good morning, Miss” is a polite greeting for a teacher in the morning.'},
+{type:'mc',topic:'Introducing Yourself',q:'When you introduce yourself, you can say ....',opts:['My name is Budi.','Good night.','See you later.','I am fine.'],a:0,exp:'“My name is …” is used to tell someone your name.'},
+{type:'mc',topic:'Introducing Yourself',q:'“What is your name?” means ....',opts:['Siapa namamu?','Berapa umurmu?','Apa kabarmu?','Di mana rumahmu?'],a:0,exp:'“What is your name?” means “Siapa namamu?”'},
+{type:'mc',topic:'Introducing Yourself',q:'Complete the sentence: “I ___ Siti.”',opts:['am','is','are','be'],a:0,exp:'Use “I am” when introducing yourself.'},
+{type:'mc',topic:'Introducing Yourself',q:'How do you say “Saya berumur 9 tahun” in English?',opts:['I am nine years old.','My name nine.','I nine old.','I am from nine.'],a:0,exp:'The correct sentence is “I am nine years old.”'},
+{type:'mc',topic:'Introducing Yourself',q:'Complete: “I am from Indonesia. I am ____.”',opts:['Indonesian','nine years','hello','goodbye'],a:0,exp:'“I am Indonesian” tells your nationality.'},
+{type:'mc',topic:'Introducing Yourself',q:'Which question asks about someone’s age?',opts:['What is your name?','How old are you?','How are you?','Where are you from?'],a:1,exp:'“How old are you?” asks about age.'},
+{type:'mc',topic:'Introducing Yourself',q:'Choose the correct answer: “Where are you from?”',opts:['I am fine.','My name is Dika.','I am from Indonesia.','I am eight years old.'],a:2,exp:'“I am from Indonesia” tells where you come from.'},
+{type:'mc',topic:'Introducing Yourself',q:'Which sentence tells your name and age?',opts:['My name is Ana. I am eight years old.','Good morning!','See you tomorrow.','How are you?'],a:0,exp:'The first sentence gives a name and age.'},
+{type:'mc',topic:'Introducing Yourself',q:'(HOTS) A new student says, “Hello! My name is Tom.” What is the best reply if you also want to introduce yourself?',opts:['Good night!','Hi, Tom. My name is Rafi.','I am fine, thank you.','I am from nine.'],a:1,exp:'Greet Tom and tell him your name: “Hi, Tom. My name is Rafi.”'},
+{type:'mc',topic:'Introducing Yourself',q:'(HOTS) Listen to this introduction: “Hi! I am Lina. I am nine years old. I am from Indonesia.” Which information is NOT mentioned?',opts:['Her name','Her age','Her country','Her favorite food'],a:3,exp:'Lina tells her name, age, and country. She does not mention her favorite food.'},
+{type:'mc',topic:'Greetings & Introducing Yourself',q:'Which is the best order for a short self-introduction?',opts:['Name, greeting, age','Greeting, name, age','Age, goodbye, greeting','Goodbye, age, name'],a:1,exp:'A simple introduction can start with a greeting, followed by your name and age.'},
+{type:'mc',topic:'Greetings & Introducing Yourself',q:'Your classmate says, “Nice to meet you.” You answer ....',opts:['Nice to meet you, too.','Good night.','I am ten years.','Where are you?'],a:0,exp:'A polite response is “Nice to meet you, too.”'},
+{type:'mc',topic:'Greetings & Introducing Yourself',q:'Which sentence is written correctly?',opts:['I am name Riko.','My name are Riko.','My name is Riko.','Me name Riko.'],a:2,exp:'The correct pattern is “My name is …”'},
+{type:'mc',topic:'Greetings & Introducing Yourself',q:'(HOTS) Maya is introducing herself to a new friend. Which introduction gives the clearest information?',opts:['Hello.','I am happy.','Hello, my name is Maya. I am eight years old.','Goodbye, Maya.'],a:2,exp:'This answer includes a greeting, name, and age.'},
+{type:'mc',topic:'Greetings & Introducing Yourself',q:'You want to end a conversation politely and say you will meet your friend tomorrow. You say ....',opts:['See you tomorrow!','Good morning!','What is your name?','I am from Indonesia.'],a:0,exp:'“See you tomorrow” means sampai jumpa besok.'},
+
+{type:'short',topic:'Greetings',q:'Write a greeting in English that you can use in the morning.',answers:['good morning'],exp:'One correct answer is “Good morning.”'},
+{type:'short',topic:'Greetings',q:'Complete the response: “How are you?” — “I am fine, ______.”',answers:['thank you','thanks'],exp:'A polite response is “I am fine, thank you.”'},
+{type:'short',topic:'Greetings',q:'Write the English expression for “Sampai jumpa besok.”',answers:['see you tomorrow'],exp:'“See you tomorrow” means sampai jumpa besok.'},
+{type:'short',topic:'Introducing Yourself',q:'Complete the sentence: “My name ____ Andi.”',answers:['is'],exp:'The correct sentence is “My name is Andi.”'},
+{type:'short',topic:'Introducing Yourself',q:'Translate into English: “Saya berumur delapan tahun.”',answers:['i am eight years old','i am 8 years old'],exp:'You can write “I am eight years old.”'},
+{type:'short',topic:'Introducing Yourself',q:'What question do you ask to know someone’s name?',answers:['what is your name'],exp:'Ask: “What is your name?”'},
+{type:'short',topic:'Introducing Yourself',q:'(HOTS) Complete a suitable introduction: “Hello, my name is Rina. I am ____ years old.” (Rina berumur 9 tahun.)',answers:['nine','9'],exp:'The missing word is “nine.”'},
+{type:'short',topic:'Introducing Yourself',q:'Translate into English: “Saya berasal dari Indonesia.”',answers:['i am from indonesia'],exp:'The correct sentence is “I am from Indonesia.”'},
+{type:'short',topic:'Greetings & Introducing Yourself',q:'(HOTS) Your new friend says, “Nice to meet you.” Write a polite response.',answers:['nice to meet you too'],exp:'A suitable response is “Nice to meet you, too.”'},
+{type:'short',topic:'Introducing Yourself',q:'Write one complete sentence to introduce your name. Use your own name. Example: “My name is …”',answers:[],manual:true,exp:'Check that the answer follows the pattern “My name is [your name].”'}
+];
+let index=0,answers=Array(questions.length).fill(null),checked=Array(questions.length).fill(false);
+function clean(s){return String(s??'').toLowerCase().trim().replace(/[.,!?']/g,'').replace(/\s+/g,' ')}
+function correct(i){
+ const q=questions[i],a=answers[i];if(a===null||a==='')return false;
+ if(q.type==='mc')return a===q.a;
+ if(q.manual)return /^my name is .+/.test(clean(a));
+ return q.answers.some(x=>clean(x)===clean(a));
+}
+function render(){
+ const q=questions[index];document.getElementById('counter').textContent=`Question ${index+1} of ${questions.length}`;
+ document.getElementById('kind').textContent=q.type==='mc'?'Multiple Choice':'Short Answer';
+ document.getElementById('progress').style.width=(index/questions.length*100)+'%';
+ document.getElementById('topic').textContent=q.topic;
+ document.getElementById('question').innerHTML=q.q+(q.q.includes('(HOTS)')?' <span class="hots">HOTS</span>':'');
+ const area=document.getElementById('answerArea');
+ if(q.type==='mc')area.innerHTML='<div class="options">'+q.opts.map((o,i)=>`<label class="option ${answers[index]===i?'selected':''}"><input type="radio" name="answer" ${answers[index]===i?'checked':''} onchange="setAnswer(${i})"><span><b>${String.fromCharCode(65+i)}.</b> ${o}</span></label>`).join('')+'</div>';
+ else area.innerHTML=`<input id="shortAnswer" type="text" placeholder="Type your answer here..." value="${String(answers[index]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" oninput="answers[index]=this.value"><div class="hint">Write your answer in English. Perhatikan ejaan dan susunan kata.</div>`;
+ const fb=document.getElementById('feedback');fb.className='feedback';fb.textContent='';
+ if(checked[index])showFeedback();
+ document.getElementById('prev').disabled=index===0;
+ document.getElementById('next').textContent=index===questions.length-1?'See Results':'Berikutnya →';
+ document.getElementById('check').style.display=checked[index]?'none':'inline-block';
+}
+function setAnswer(v){answers[index]=v;document.querySelectorAll('.option').forEach((el,i)=>el.classList.toggle('selected',i===v))}
+function showFeedback(){
+ const q=questions[index],fb=document.getElementById('feedback');
+ if(q.manual){fb.className='feedback good';fb.textContent='Jawaban tersimpan. Periksa apakah kalimatmu mengikuti pola “My name is …”.';return}
+ const ok=correct(index);fb.className='feedback '+(ok?'good':'bad');fb.textContent=(ok?'✓ Correct! ':'Not quite. ')+q.exp;
+}
+function checkAnswer(){if(answers[index]===null||answers[index]===''){alert('Pilih atau tulis jawaban terlebih dahulu, ya!');return}checked[index]=true;showFeedback();document.getElementById('check').style.display='none'}
+function move(d){if(d===1&&index===questions.length-1){finish();return}index=Math.max(0,Math.min(questions.length-1,index+d));render()}
+function finish(){
+ let mc=0,sh=0,manual=0;questions.forEach((q,i)=>{if(q.type==='mc'&&correct(i))mc++;if(q.type==='short'&&q.manual){if(correct(i))manual++}else if(q.type==='short'&&correct(i))sh++});
+ const score=mc*2+(sh+manual)*5;document.getElementById('quiz').style.display='none';document.getElementById('result').style.display='block';
+ document.getElementById('score').textContent=score+'/100';
+ document.getElementById('summary').innerHTML=`Multiple choice correct: <b>${mc}/25</b><br>Short answers accepted: <b>${sh+manual}/10</b><br><span class="hint">Jawaban isian terakhir dinilai berdasarkan pola kalimat. Tetap periksa ulasan di bawah.</span>`;
+ document.getElementById('review').innerHTML='<h3>Answer Review</h3>'+questions.map((q,i)=>`<div class="item"><b class="${correct(i)?'goodtxt':'badtxt'}">${correct(i)?'CORRECT':'REVIEW'} · ${q.type==='mc'?'MC':'Short'} ${i+1}</b><div>${q.q}</div><div>Jawabanmu: ${q.type==='mc'?(answers[i]===null?'Belum dijawab':q.opts[answers[i]]):(answers[i]||'Belum dijawab')}</div><div class="hint">${q.manual?'Contoh: My name is Alya.':q.type==='mc'?'Jawaban benar: '+q.opts[q.a]:q.exp}</div></div>`).join('');
+}
+function restart(){index=0;answers=Array(questions.length).fill(null);checked=Array(questions.length).fill(false);document.getElementById('result').style.display='none';document.getElementById('quiz').style.display='block';render()}
+render();
+</script>
+</body></html>
