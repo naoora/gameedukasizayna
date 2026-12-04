@@ -15,14 +15,14 @@
 .options{display:grid;gap:10px}.option{background:#fff;border:1.5px solid var(--line);border-radius:12px;padding:12px 14px;text-align:left;font-size:16px;color:var(--ink);cursor:pointer}.option:hover,.option.selected{background:var(--pale);border-color:var(--green)}.option.selected{font-weight:bold}.option:disabled{cursor:default}
 textarea{width:100%;min-height:88px;padding:13px;border:1.5px solid var(--line);border-radius:12px;font:inherit;resize:vertical}
 .feedback{display:none;margin-top:14px;padding:12px;border-radius:12px}.feedback.good{display:block;background:#e8f6ed;color:#225c3b}.feedback.bad{display:block;background:#fff0ee;color:#963b35}
-.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}button{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#edf2ef;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
+.actions{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:20px}\n.navgrid{display:grid;grid-template-columns:repeat(7,minmax(34px,1fr));gap:7px;margin:12px 0 18px}.navnum{padding:9px 4px;background:#f0f3f1;color:var(--ink);border:1px solid var(--line);border-radius:9px;font-size:14px}.navnum.done{background:#dff2e7;border-color:#73b58e;color:#205d3b}.navnum.current{outline:3px solid #e8c46b;font-weight:800}.navhint{font-size:12px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap;margin:4px 0 10px}.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;background:#f0f3f1;border:1px solid var(--line)}.dot.done{background:#dff2e7;border-color:#73b58e}button{border:0;border-radius:12px;padding:12px 18px;font-size:15px;font-weight:bold;cursor:pointer}.primary{background:var(--green);color:white}.secondary{background:#edf2ef;color:var(--ink)}button:disabled{opacity:.45;cursor:not-allowed}
 .score{font-size:42px;color:var(--green);font-weight:800}.small{font-size:13px;color:var(--muted)}.review-item{padding:12px 0;border-bottom:1px solid var(--line)}
 @media(max-width:600px){.wrap{margin:8px auto;padding:9px}.panel{padding:16px}.question{font-size:17px}}
 </style></head>
 <body><div class="wrap">
 <header class="hero"><div class="ico">🌙📖</div><h1>Pendidikan Agama Islam</h1></header>
 <section id="start" class="panel center"><h2>Siap menguji pemahamanmu?</h2><p>Kerjakan 25 pilihan ganda dan 10 isian singkat. Baca setiap soal dengan teliti, lalu pilih jawaban yang paling tepat.</p><p class="small">Nilai maksimal 100: pilihan ganda 2 poin, isian singkat 5 poin.</p><button class="primary" onclick="begin()">Mulai Kuis</button></section>
-<section id="quiz" class="panel hidden"><div class="top"><span id="sectionName"></span><span id="counter"></span></div><div class="progress"><div id="bar" class="bar"></div></div><div id="content"></div><div id="feedback" class="feedback"></div><div class="actions"><button class="secondary" id="prev" onclick="move(-1)">← Sebelumnya</button><button class="primary" id="check" onclick="checkAnswer()">Periksa Jawaban</button><button class="primary hidden" id="next" onclick="move(1)">Berikutnya →</button></div></section>
+<section id="quiz" class="panel hidden"><div class="top"><span id="sectionName"></span><span id="counter"></span></div><div class="progress"><div id="bar" class="bar"></div></div><h3 style="margin:8px 0 4px">Nomor soal</h3><div class="navhint"><span><i class="dot"></i>Belum dikerjakan</span><span><i class="dot done"></i>Sudah dijawab</span></div><div id="navigator" class="navgrid"></div><div id="content"></div><div class="actions"><button class="secondary" id="prev" onclick="move(-1)">← Sebelumnya</button><button class="primary" id="next" onclick="move(1)">Berikutnya →</button><button class="primary hidden" id="finishBtn" onclick="confirmFinish()">Selesai & Periksa Semua Jawaban</button></div></section>
 <section id="result" class="panel hidden"><div class="center"><div style="font-size:42px">🏆</div><h2>Kuis Selesai!</h2><div id="score" class="score">0</div><p id="summary"></p><button class="primary" onclick="showReview()">Lihat Pembahasan</button> <button class="secondary" onclick="restart()">Ulangi Kuis</button></div><div id="review" class="hidden"></div></section>
 </div>
 <script>
@@ -64,21 +64,49 @@ const qs=[
 {t:'is',topic:'Keluarga Nabi Muhammad',q:'Siapakah nama kakek Nabi Muhammad saw. yang mengasuh beliau setelah ibunya wafat?',keys:['abdul muthalib','abdul-muthalib','syaibah'],e:'Kakek Nabi yang mengasuh beliau setelah Aminah wafat adalah Abdul Muthalib.'},
 {t:'is',topic:'Jujur • HOTS',q:'Mengapa kita harus tetap berkata jujur meskipun tidak ada orang yang melihat? Jawab dengan satu alasan!',keys:[],manual:true,e:'Contoh: karena Allah selalu mengetahui perbuatan kita; kejujuran juga membangun kepercayaan dan membuat hati tenang.'}
 ];
-let idx=0,answers=Array(qs.length).fill(null),checked=Array(qs.length).fill(false),earned=Array(qs.length).fill(0);
+let idx=0,answers=Array(qs.length).fill(null),earned=Array(qs.length).fill(0),submitted=false;
 const $=id=>document.getElementById(id);
 function begin(){$('start').classList.add('hidden');$('quiz').classList.remove('hidden');render()}
 function norm(s){return(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[.,!?;:'"“”]/g,'').replace(/\s+/g,' ').trim()}
-function render(){let q=qs[idx];$('sectionName').textContent=q.t==='pg'?'Pilihan Ganda':'Isian Singkat';$('counter').textContent=`Soal ${idx+1} dari ${qs.length}`;$('bar').style.width=((idx+1)/qs.length*100)+'%';
-let h=`<span class="tag">${q.topic}</span><div class="question">${idx+1}. ${q.q}</div>`;
-if(q.t==='pg')h+='<div class="options">'+q.o.map((v,i)=>`<button class="option ${answers[idx]===i?'selected':''}" ${checked[idx]?'disabled':''} onclick="selectOption(${i})">${String.fromCharCode(65+i)}. ${v}</button>`).join('')+'</div>';
-else h+=`<textarea id="written" placeholder="Tuliskan jawabanmu..." ${checked[idx]?'disabled':''}>${answers[idx]||''}</textarea><div class="small">Jawablah dengan singkat, jelas, dan tepat.</div>`;
-$('content').innerHTML=h;$('feedback').className='feedback';$('feedback').textContent='';if(checked[idx])showFeedback();$('prev').disabled=idx===0;$('check').classList.toggle('hidden',checked[idx]);$('next').classList.toggle('hidden',!checked[idx]);$('next').textContent=idx===qs.length-1?'Lihat Hasil':'Berikutnya →'}
-function selectOption(i){if(checked[idx])return;answers[idx]=i;render()}
-function checkAnswer(){let q=qs[idx];if(q.t==='is')answers[idx]=$('written').value.trim();if(answers[idx]===null||answers[idx]===''){alert('Pilih atau isi jawaban terlebih dahulu.');return}checked[idx]=true;
-if(q.t==='pg')earned[idx]=answers[idx]===q.a?2:0;else if(q.manual)earned[idx]=0;else earned[idx]=q.keys.some(k=>norm(answers[idx])===norm(k)||norm(answers[idx]).includes(norm(k)))?5:0;render()}
-function showFeedback(){let q=qs[idx],f=$('feedback');f.className='feedback '+(earned[idx]>0?'good':'bad');if(q.manual)f.textContent='Jawaban tersimpan dan perlu diperiksa guru/orang tua. '+q.e;else f.textContent=(earned[idx]>0?'Tepat! ':'Belum tepat. ')+q.e}
-function move(d){if(d===1&&idx===qs.length-1){finish();return}idx=Math.max(0,Math.min(qs.length-1,idx+d));render()}
-function finish(){let total=earned.reduce((a,b)=>a+b,0),manual=qs.filter(q=>q.manual).length;$('quiz').classList.add('hidden');$('result').classList.remove('hidden');$('score').textContent=total+'/100';$('summary').textContent=`Kamu menyelesaikan 35 soal. ${manual} soal isian terbuka perlu diperiksa guru/orang tua dan belum masuk nilai otomatis.`}
-function showReview(){let r=$('review');r.classList.toggle('hidden');if(!r.dataset.ready){r.innerHTML='<h2>Pembahasan Jawaban</h2>'+qs.map((q,i)=>`<div class="review-item"><b>${i+1}. ${q.q}</b><div class="small">Jawabanmu: ${q.t==='pg'?(answers[i]===null?'Belum dijawab':q.o[answers[i]]):(answers[i]||'Belum dijawab')}</div><div class="small">Kunci/pembahasan: ${q.t==='pg'?q.o[q.a]:q.e}</div></div>`).join('');r.dataset.ready='1'}}
-function restart(){idx=0;answers=Array(qs.length).fill(null);checked=Array(qs.length).fill(false);earned=Array(qs.length).fill(0);$('result').classList.add('hidden');$('review').classList.add('hidden');$('review').dataset.ready='';$('quiz').classList.remove('hidden');render()}
+function isAnswered(i){return answers[i]!==null && String(answers[i]).trim()!==''}
+function drawNavigator(){
+ $('navigator').innerHTML=qs.map((q,i)=>`<button class="navnum ${isAnswered(i)?'done':''} ${idx===i?'current':''}" aria-label="Soal ${i+1}, ${isAnswered(i)?'sudah dijawab':'belum dijawab'}" title="${isAnswered(i)?'Sudah dijawab':'Belum dijawab'}" onclick="goTo(${i})">${i+1}</button>`).join('');
+}
+function render(){
+ let q=qs[idx];$('sectionName').textContent=q.t==='pg'?'Pilihan Ganda':'Isian Singkat';$('counter').textContent=`Soal ${idx+1} dari ${qs.length}`;$('bar').style.width=((idx+1)/qs.length*100)+'%';
+ drawNavigator();
+ let h=`<span class="tag">${q.topic}</span><div class="question">${idx+1}. ${q.q}</div>`;
+ if(q.t==='pg')h+='<div class="options">'+q.o.map((v,i)=>`<button class="option ${answers[idx]===i?'selected':''}" onclick="selectOption(${i})">${String.fromCharCode(65+i)}. ${v}</button>`).join('')+'</div>';
+ else h+=`<textarea id="written" placeholder="Tuliskan jawabanmu..." oninput="saveWritten()" >${answers[idx]||''}</textarea><div class="small">Jawablah dengan singkat, jelas, dan tepat. Jawaban akan diperiksa setelah semua soal selesai.</div>`;
+ $('content').innerHTML=h;
+ $('prev').disabled=idx===0;
+ $('next').classList.toggle('hidden',idx===qs.length-1);
+ $('finishBtn').classList.toggle('hidden',idx!==qs.length-1);
+}
+function selectOption(i){answers[idx]=i;render()}
+function saveWritten(){answers[idx]=$('written').value;drawNavigator()}
+function goTo(i){if(qs[idx].t==='is' && $('written'))answers[idx]=$('written').value;idx=i;render()}
+function move(d){if(qs[idx].t==='is' && $('written'))answers[idx]=$('written').value;idx=Math.max(0,Math.min(qs.length-1,idx+d));render()}
+function confirmFinish(){
+ if(qs[idx].t==='is' && $('written'))answers[idx]=$('written').value;
+ let missing=answers.filter((a,i)=>a===null||String(a).trim()==='').length;
+ let msg=missing?`Masih ada ${missing} soal yang belum dijawab. Tetap periksa dan akhiri kuis?`:'Semua soal sudah dijawab. Periksa seluruh jawaban sekarang?';
+ if(confirm(msg))finish();
+}
+function finish(){
+ submitted=true;
+ qs.forEach((q,i)=>{
+  if(q.t==='pg')earned[i]=answers[i]===q.a?2:0;
+  else if(q.manual)earned[i]=0;
+  else {let a=norm(answers[i]);earned[i]=a && q.keys.some(k=>a===norm(k)||a.includes(norm(k)))?5:0}
+ });
+ let total=earned.reduce((a,b)=>a+b,0),manual=qs.filter(q=>q.manual).length;
+ $('quiz').classList.add('hidden');$('result').classList.remove('hidden');$('score').textContent=total+'/100';
+ $('summary').textContent=`Kamu menyelesaikan kuis. ${manual} soal isian terbuka perlu diperiksa guru/orang tua dan belum masuk nilai otomatis. Jawaban kosong mendapat 0 poin.`;
+}
+function showReview(){
+ let r=$('review');r.classList.toggle('hidden');if(!r.dataset.ready){
+ r.innerHTML='<h2>Pembahasan Jawaban</h2>'+qs.map((q,i)=>`<div class="review-item"><b>${i+1}. ${q.q}</b><div class="small">Jawabanmu: ${q.t==='pg'?(answers[i]===null?'Belum dijawab':q.o[answers[i]]):(answers[i]||'Belum dijawab')}</div><div class="small">Kunci/pembahasan: ${q.t==='pg'?q.o[q.a]:q.e}</div><div class="small"><b>Nilai otomatis:</b> ${earned[i]} poin</div></div>`).join('');r.dataset.ready='1'}
+}
+function restart(){idx=0;answers=Array(qs.length).fill(null);earned=Array(qs.length).fill(0);submitted=false;$('result').classList.add('hidden');$('review').classList.add('hidden');$('review').dataset.ready='';$('quiz').classList.remove('hidden');render()}
 </script></body></html>
