@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Petualangan Wawasan Keislaman Kelas 3</title>
+<style>
+:root{--ink:#29364a;--muted:#68778d;--blue:#496da8;--pale:#eef4ff;--green:#eaf7ef;--red:#fff0ef;--gold:#fff2d5}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#edf4ff,#fff8e9);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);line-height:1.55}
+.wrap{max-width:900px;margin:auto;padding:22px 15px 48px}.hero,.card{background:#fff;border:1px solid #e5ebf3;border-radius:22px;box-shadow:0 7px 24px #24395b10}
+.hero{text-align:center;padding:26px 20px}.emoji{font-size:42px}h1{font-size:clamp(25px,5vw,37px);color:#2e4c7c;margin:5px 0}.hero p{color:var(--muted);max-width:680px;margin:8px auto}.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}.pill{background:var(--pale);color:#385b91;padding:6px 12px;border-radius:30px;font-weight:750;font-size:13px}
+.card{padding:21px;margin-top:15px}.meta{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:13px}.bar{height:9px;background:#e9eef5;border-radius:20px;overflow:hidden;margin-top:10px}.fill{height:100%;width:0;background:linear-gradient(90deg,#496da8,#79b69a);transition:.2s}
+.topic{font-size:12px;text-transform:uppercase;letter-spacing:.08em;color:#6480ad;font-weight:850;margin:4px 0}.question{font-size:19px;font-weight:750;margin:6px 0 16px}.hots{font-size:11px;background:var(--gold);color:#875d12;border-radius:7px;padding:3px 7px;margin-left:5px;vertical-align:middle}
+.options{display:grid;gap:10px}.option{display:flex;gap:10px;align-items:flex-start;border:1.5px solid #e1e8f1;border-radius:13px;padding:12px;cursor:pointer}.option:hover,.option.selected{border-color:var(--blue);background:#f2f6ff}.option input{margin-top:5px;accent-color:var(--blue)}
+input[type=text]{width:100%;padding:13px;border:1.5px solid #dce4ef;border-radius:12px;font:inherit}input[type=text]:focus{outline:2px solid #cbd9f3;border-color:var(--blue)}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}.feedback{display:none;padding:12px;border-radius:12px;margin-top:14px;font-size:14px}.feedback.good{display:block;background:var(--green);color:#216344}.feedback.bad{display:block;background:var(--red);color:#963d3d}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:12px;padding:12px 17px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--blue);color:white}.secondary{background:#edf1f7;color:#40516c}.btn:disabled{opacity:.4;cursor:not-allowed}
+.result{display:none;text-align:center}.score{font-size:48px;font-weight:900;color:#2e4c7c}.review{text-align:left;margin-top:20px}.item{padding:13px 0;border-bottom:1px solid #edf0f5}.goodtxt{color:#24734e}.badtxt{color:#b04444}.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:18px}
+@media(max-width:560px){.card{padding:17px}.hero{padding:22px 15px}.question{font-size:17px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+ <div class="emoji">🌙 ⭐ 📖</div>
+ <h1>Petualangan Wawasan Keislaman</h1>
+ <p><b>Kelas 3 SD</b> · Mengenal 10 Malaikat, Tugas Malaikat, Kitab-Kitab Allah, dan Iman kepada Malaikat</p>
+ <p>Yuk, belajar mengenal malaikat dan kitab-kitab Allah. Baca setiap soal dengan teliti dan pilih jawaban yang paling tepat!</p>
+ <div class="pills"><span class="pill">25 Pilihan Ganda</span><span class="pill">10 Isian Singkat</span><span class="pill">Tantangan HOTS</span></div>
+ <p class="hint">Pilihan ganda: 2 poin per soal. Isian singkat: 5 poin per soal. Total nilai: 100.</p>
+</header>
+<div id="quiz">
+ <div class="card"><div class="meta"><span id="counter">Soal 1 dari 35</span><span id="kind">Pilihan Ganda</span></div><div class="bar"><div class="fill" id="progress"></div></div></div>
+ <div class="card">
+  <div class="topic" id="topic"></div><div class="question" id="question"></div><div id="answerArea"></div>
+  <div class="feedback" id="feedback"></div>
+  <div class="actions"><button class="btn secondary" id="prev" onclick="move(-1)">← Sebelumnya</button><button class="btn primary" id="check" onclick="checkAnswer()">Periksa Jawaban</button><button class="btn primary" id="next" onclick="move(1)">Berikutnya →</button></div>
+ </div>
+</div>
+<div class="card result" id="result">
+ <div style="font-size:44px">🏆</div><h2>Alhamdulillah, permainan selesai!</h2><div class="score" id="score"></div><div id="summary"></div>
+ <p class="hint">Nilai dihitung otomatis berdasarkan jawaban yang cocok dengan kunci. Pelajari kembali pembahasan pada ulasan di bawah.</p>
+ <div class="actions" style="justify-content:center"><button class="btn primary" onclick="restart()">Main Lagi</button></div><div class="review" id="review"></div>
+</div>
+<div class="footer">Terus belajar, beramal saleh, dan semoga Allah menambahkan ilmu yang bermanfaat. ✨</div>
+</div>
+<script>
+const questions=[
+{type:'mc',topic:'10 Malaikat',q:'Malaikat diciptakan Allah Swt. dari ....',opts:['tanah','cahaya','api','air'],a:1,exp:'Dalam ajaran Islam, malaikat diciptakan dari cahaya.'},
+{type:'mc',topic:'10 Malaikat',q:'Malaikat yang bertugas menyampaikan wahyu kepada para nabi dan rasul adalah ....',opts:['Mikail','Israfil','Jibril','Izrail'],a:2,exp:'Malaikat Jibril bertugas menyampaikan wahyu dari Allah kepada para nabi dan rasul.'},
+{type:'mc',topic:'10 Malaikat',q:'Malaikat yang bertugas membagikan rezeki atas perintah Allah adalah ....',opts:['Mikail','Munkar','Atid','Malik'],a:0,exp:'Malaikat Mikail bertugas mengatur atau membagikan rezeki atas perintah Allah.'},
+{type:'mc',topic:'10 Malaikat',q:'Malaikat yang bertugas meniup sangkakala pada hari kiamat adalah ....',opts:['Ridwan','Israfil','Jibril','Raqib'],a:1,exp:'Malaikat Israfil bertugas meniup sangkakala atas perintah Allah.'},
+{type:'mc',topic:'10 Malaikat',q:'Malaikat yang bertugas mencabut nyawa adalah ....',opts:['Izrail','Mikail','Atid','Munkar'],a:0,exp:'Malaikat pencabut nyawa dikenal dengan nama Izrail dalam pelajaran dasar keislaman.'},
+{type:'mc',topic:'Tugas Malaikat',q:'Malaikat Raqib bertugas ....',opts:['mencatat amal baik','mencatat amal buruk','menjaga surga','meniup sangkakala'],a:0,exp:'Raqib bertugas mencatat amal baik manusia.'},
+{type:'mc',topic:'Tugas Malaikat',q:'Malaikat Atid bertugas ....',opts:['menyampaikan wahyu','mencatat amal buruk','menjaga neraka','membagikan rezeki'],a:1,exp:'Atid bertugas mencatat amal buruk manusia.'},
+{type:'mc',topic:'Tugas Malaikat',q:'Malaikat Munkar dan Nakir bertugas ....',opts:['menjaga surga','menanyai manusia di alam kubur','menyampaikan wahyu','mencabut nyawa'],a:1,exp:'Munkar dan Nakir dikenal bertugas menanyai manusia di alam kubur.'},
+{type:'mc',topic:'Tugas Malaikat',q:'Malaikat Malik bertugas menjaga ....',opts:['surga','alam dunia','neraka','langit'],a:2,exp:'Malaikat Malik adalah penjaga neraka.'},
+{type:'mc',topic:'Tugas Malaikat',q:'Malaikat Ridwan bertugas menjaga ....',opts:['neraka','surga','alam kubur','hujan'],a:1,exp:'Dalam pelajaran dasar keislaman, Malaikat Ridwan dikenal sebagai penjaga surga.'},
+{type:'mc',topic:'Kitab-Kitab Allah',q:'Kitab Taurat diturunkan kepada Nabi ....',opts:['Isa a.s.','Musa a.s.','Dawud a.s.','Muhammad saw.'],a:1,exp:'Kitab Taurat diturunkan kepada Nabi Musa a.s.'},
+{type:'mc',topic:'Kitab-Kitab Allah',q:'Kitab Zabur diturunkan kepada Nabi ....',opts:['Dawud a.s.','Musa a.s.','Isa a.s.','Ibrahim a.s.'],a:0,exp:'Kitab Zabur diturunkan kepada Nabi Dawud a.s.'},
+{type:'mc',topic:'Kitab-Kitab Allah',q:'Kitab Injil diturunkan kepada Nabi ....',opts:['Muhammad saw.','Musa a.s.','Isa a.s.','Nuh a.s.'],a:2,exp:'Kitab Injil diturunkan kepada Nabi Isa a.s.'},
+{type:'mc',topic:'Kitab-Kitab Allah',q:'Al-Qur’an diturunkan kepada Nabi ....',opts:['Dawud a.s.','Isa a.s.','Musa a.s.','Muhammad saw.'],a:3,exp:'Al-Qur’an diturunkan kepada Nabi Muhammad saw.'},
+{type:'mc',topic:'Kitab-Kitab Allah',q:'Manakah pasangan kitab dan nabi penerimanya yang benar?',opts:['Taurat – Nabi Dawud','Zabur – Nabi Musa','Injil – Nabi Isa','Al-Qur’an – Nabi Isa'],a:2,exp:'Pasangan yang benar adalah Injil diturunkan kepada Nabi Isa a.s.'},
+{type:'mc',topic:'Kitab-Kitab Allah',q:'Kitab Allah yang menjadi pedoman hidup umat Islam adalah ....',opts:['Taurat','Zabur','Injil','Al-Qur’an'],a:3,exp:'Umat Islam menjadikan Al-Qur’an sebagai pedoman hidup.'},
+{type:'mc',topic:'Beriman kepada Malaikat',q:'Beriman kepada malaikat termasuk rukun iman yang ke ....',opts:['satu','dua','tiga','empat'],a:1,exp:'Iman kepada malaikat adalah rukun iman yang kedua.'},
+{type:'mc',topic:'Beriman kepada Malaikat',q:'Malaikat selalu .... kepada Allah Swt.',opts:['membangkang','taat','berbohong','berbuat dosa dengan sengaja'],a:1,exp:'Malaikat selalu taat dan tidak pernah durhaka kepada Allah.'},
+{type:'mc',topic:'Beriman kepada Malaikat',q:'Kita tidak dapat melihat malaikat dengan mata biasa karena malaikat termasuk makhluk ....',opts:['gaib','tumbuhan','hewan','benda mati'],a:0,exp:'Malaikat termasuk makhluk gaib yang keberadaannya kita imani berdasarkan wahyu Allah.'},
+{type:'mc',topic:'Beriman kepada Malaikat',q:'(HOTS) Rafi menemukan uang di halaman sekolah. Ia mengembalikannya kepada guru meskipun tidak ada yang melihat. Sikap Rafi menunjukkan bahwa ia ....',opts:['takut hanya kepada teman','ingat bahwa Allah mengetahui perbuatannya dan malaikat mencatat amal','ingin mendapat hadiah saja','tidak peduli kepada orang lain'],a:1,exp:'Iman kepada Allah dan malaikat mendorong kita berbuat jujur karena Allah mengetahui semua perbuatan dan malaikat mencatat amal.'},
+{type:'mc',topic:'Beriman kepada Malaikat',q:'(HOTS) Siti ingin membiasakan diri berbuat baik karena yakin amalnya dicatat. Perilaku yang paling sesuai adalah ....',opts:['menolong teman hanya saat dipuji','berkata jujur meskipun tidak diawasi','mengejek teman saat guru pergi','menyembunyikan barang milik orang lain'],a:1,exp:'Berkata jujur meskipun tidak diawasi merupakan contoh perilaku baik yang sesuai dengan iman kepada malaikat pencatat amal.'},
+{type:'mc',topic:'Beriman kepada Malaikat',q:'Mengapa kita harus berhati-hati dalam berbicara dan bertindak?',opts:['karena semua perbuatan dan perkataan dicatat oleh malaikat atas perintah Allah','agar selalu mendapat hadiah','supaya menjadi terkenal','karena teman selalu melihat'],a:0,exp:'Kita diajarkan bahwa malaikat mencatat amal manusia, sehingga perlu menjaga ucapan dan perbuatan.'},
+{type:'mc',topic:'Beriman kepada Malaikat',q:'(HOTS) Andi berkata, “Aku boleh berbuat curang saat tidak ada orang yang melihat.” Jawaban terbaik untuk Andi adalah ....',opts:['Benar, asal tidak ketahuan','Salah, karena Allah Maha Mengetahui dan malaikat mencatat amal','Benar, jika dilakukan sebentar','Tidak masalah jika bersama teman'],a:1,exp:'Tidak ada perbuatan yang tersembunyi dari Allah. Malaikat juga mencatat amal manusia.'},
+{type:'mc',topic:'Kitab-Kitab Allah',q:'(HOTS) Urutan pasangan kitab dan nabi yang tepat adalah ....',opts:['Taurat–Musa, Zabur–Dawud, Injil–Isa, Al-Qur’an–Muhammad','Taurat–Isa, Zabur–Musa, Injil–Dawud, Al-Qur’an–Muhammad','Taurat–Musa, Zabur–Isa, Injil–Muhammad, Al-Qur’an–Dawud','Taurat–Dawud, Zabur–Musa, Injil–Isa, Al-Qur’an–Muhammad'],a:0,exp:'Pasangan yang tepat: Taurat–Musa, Zabur–Dawud, Injil–Isa, dan Al-Qur’an–Muhammad.'},
+
+{type:'short',topic:'10 Malaikat',q:'Siapakah malaikat yang menyampaikan wahyu?',answers:['jibril','malaikat jibril'],exp:'Malaikat Jibril menyampaikan wahyu.'},
+{type:'short',topic:'Tugas Malaikat',q:'Apa tugas Malaikat Mikail?',answers:['membagikan rezeki','mengatur rezeki','membagikan rezeki atas perintah allah','mengatur rezeki atas perintah allah'],exp:'Malaikat Mikail bertugas mengatur atau membagikan rezeki atas perintah Allah.'},
+{type:'short',topic:'Tugas Malaikat',q:'Siapakah dua malaikat yang bertugas menanyai manusia di alam kubur?',answers:['munkar dan nakir','malaikat munkar dan nakir'],exp:'Malaikat Munkar dan Nakir.'},
+{type:'short',topic:'Kitab-Kitab Allah',q:'Kitab apakah yang diturunkan kepada Nabi Dawud a.s.?',answers:['zabur','kitab zabur'],exp:'Kitab Zabur diturunkan kepada Nabi Dawud a.s.'},
+{type:'short',topic:'Kitab-Kitab Allah',q:'Kepada nabi siapakah kitab Injil diturunkan?',answers:['nabi isa','isa','nabi isa a.s.'],exp:'Kitab Injil diturunkan kepada Nabi Isa a.s.'},
+{type:'short',topic:'Kitab-Kitab Allah',q:'Sebutkan kitab yang diturunkan kepada Nabi Muhammad saw.!',answers:['al quran','alquran','al-quran','al quranul karim'],exp:'Al-Qur’an diturunkan kepada Nabi Muhammad saw.'},
+{type:'short',topic:'Beriman kepada Malaikat',q:'Iman kepada malaikat merupakan rukun iman yang ke berapa?',answers:['dua','2','kedua'],exp:'Iman kepada malaikat adalah rukun iman kedua.'},
+{type:'short',topic:'Beriman kepada Malaikat',q:'(HOTS) Mengapa kita harus tetap jujur walaupun tidak ada orang yang melihat?',answers:['karena allah mengetahui dan malaikat mencatat amal','allah mengetahui dan malaikat mencatat amal','karena malaikat mencatat amal dan allah maha mengetahui','karena allah maha melihat'],exp:'Karena Allah Maha Mengetahui dan malaikat mencatat amal manusia.'},
+{type:'short',topic:'10 Malaikat',q:'Siapakah malaikat yang meniup sangkakala?',answers:['israfil','malaikat israfil'],exp:'Malaikat Israfil bertugas meniup sangkakala.'},
+{type:'short',topic:'Kitab-Kitab Allah',q:'(HOTS) Lengkapi pasangan ini: Taurat–Musa, Zabur–Dawud, Injil–Isa, dan Al-Qur’an–....',answers:['muhammad','nabi muhammad','nabi muhammad saw','muhammad saw'],exp:'Al-Qur’an diturunkan kepada Nabi Muhammad saw.'}
+];
+let index=0,answers=Array(questions.length).fill(null),checked=Array(questions.length).fill(false);
+function clean(s){return String(s??'').toLowerCase().trim().normalize('NFC').replace(/[.,!?;:’']/g,'').replace(/\s+/g,' ')}
+function correct(i){const q=questions[i],a=answers[i];if(a===null||a==='')return false;if(q.type==='mc')return a===q.a;return q.answers.some(x=>clean(x)===clean(a))}
+function render(){
+ const q=questions[index];document.getElementById('counter').textContent=`Soal ${index+1} dari ${questions.length}`;document.getElementById('kind').textContent=q.type==='mc'?'Pilihan Ganda':'Isian Singkat';document.getElementById('progress').style.width=(index/questions.length*100)+'%';document.getElementById('topic').textContent=q.topic;document.getElementById('question').innerHTML=q.q+(q.q.includes('(HOTS)')?' <span class="hots">HOTS</span>':'');
+ const area=document.getElementById('answerArea');
+ if(q.type==='mc')area.innerHTML='<div class="options">'+q.opts.map((o,i)=>`<label class="option ${answers[index]===i?'selected':''}"><input type="radio" name="answer" ${answers[index]===i?'checked':''} onchange="setAnswer(${i})"><span><b>${String.fromCharCode(65+i)}.</b> ${o}</span></label>`).join('')+'</div>';
+ else area.innerHTML=`<input id="shortAnswer" type="text" placeholder="Ketik jawabanmu di sini..." value="${String(answers[index]??'').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" oninput="answers[index]=this.value"><div class="hint">Tuliskan jawaban singkat dengan jelas.</div>`;
+ const fb=document.getElementById('feedback');fb.className='feedback';fb.textContent='';if(checked[index])showFeedback();document.getElementById('prev').disabled=index===0;document.getElementById('next').textContent=index===questions.length-1?'Lihat Hasil':'Berikutnya →';document.getElementById('check').style.display=checked[index]?'none':'inline-block';
+}
+function setAnswer(v){answers[index]=v;document.querySelectorAll('.option').forEach((el,i)=>el.classList.toggle('selected',i===v))}
+function showFeedback(){const q=questions[index],fb=document.getElementById('feedback'),ok=correct(index);fb.className='feedback '+(ok?'good':'bad');fb.textContent=(ok?'✓ Benar! ':'Belum tepat. ')+q.exp}
+function checkAnswer(){if(answers[index]===null||answers[index]===''){alert('Pilih atau tuliskan jawaban terlebih dahulu, ya!');return}checked[index]=true;showFeedback();document.getElementById('check').style.display='none'}
+function move(d){if(d===1&&index===questions.length-1){finish();return}index=Math.max(0,Math.min(questions.length-1,index+d));render()}
+function finish(){let mc=0,sh=0;questions.forEach((q,i)=>{if(q.type==='mc'&&correct(i))mc++;if(q.type==='short'&&correct(i))sh++});const score=mc*2+sh*5;document.getElementById('quiz').style.display='none';document.getElementById('result').style.display='block';document.getElementById('score').textContent=score+'/100';document.getElementById('summary').innerHTML=`Pilihan ganda benar: <b>${mc}/25</b><br>Isian singkat benar otomatis: <b>${sh}/10</b><br><span class="hint">Nilai dihitung dari jawaban yang sesuai dengan kunci. Baca pembahasan untuk mengulang materi.</span>`;
+document.getElementById('review').innerHTML='<h3>Ulasan Jawaban</h3>'+questions.map((q,i)=>`<div class="item"><b class="${correct(i)?'goodtxt':'badtxt'}">${correct(i)?'BENAR':'PERLU DIPERIKSA'} · ${q.type==='mc'?'PG':'Isian'} ${i+1}</b><div>${q.q}</div><div>Jawabanmu: ${q.type==='mc'?(answers[i]===null?'Belum dijawab':q.opts[answers[i]]):(answers[i]||'Belum dijawab')}</div><div class="hint">${q.type==='mc'?'Jawaban benar: '+q.opts[q.a]:q.exp}</div></div>`).join('')}
+function restart(){index=0;answers=Array(questions.length).fill(null);checked=Array(questions.length).fill(false);document.getElementById('result').style.display='none';document.getElementById('quiz').style.display='block';render()}
+render();
+</script>
+</body></html>
