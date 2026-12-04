@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Petualangan Matematika MNR</title>
+<style>
+:root{--ink:#26334a;--muted:#66738a;--bg:#f4f7fb;--card:#fff;--primary:#4263a5;--accent:#f2b84b;--good:#247a52;--bad:#b64343}
+*{box-sizing:border-box}body{margin:0;background:linear-gradient(135deg,#edf3ff,#fff8e9);font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:var(--ink);line-height:1.55}
+.wrap{max-width:900px;margin:auto;padding:22px 16px 50px}.hero{background:#fff;border-radius:24px;padding:26px;box-shadow:0 8px 28px #24395b12;text-align:center;border:1px solid #e5ebf5}
+h1{margin:0 0 8px;font-size:clamp(26px,5vw,38px);color:#294778}.hero p{margin:6px auto;color:var(--muted);max-width:650px}
+.pills{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:16px 0}.pill{background:#edf2ff;color:#36558d;border-radius:99px;padding:6px 12px;font-size:13px;font-weight:700}
+.progressbox{margin:20px 0 8px;background:#e8edf5;height:10px;border-radius:20px;overflow:hidden}.progress{height:100%;width:0;background:linear-gradient(90deg,#4263a5,#71a7d8);transition:.25s}
+.meta{display:flex;justify-content:space-between;color:var(--muted);font-size:13px;gap:10px}
+.card{background:var(--card);border:1px solid #e6ebf3;border-radius:20px;padding:22px;margin-top:16px;box-shadow:0 6px 20px #24395b0b}
+.section{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:#6179a5;font-weight:800;margin-bottom:5px}
+.qtitle{font-size:18px;font-weight:750;margin:5px 0 16px}.hots{display:inline-block;background:#fff1d5;color:#87580a;border-radius:7px;padding:2px 8px;font-size:11px;margin-left:6px;vertical-align:middle}
+.options{display:grid;gap:10px}.option{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1.5px solid #e1e7f0;border-radius:13px;cursor:pointer;transition:.15s}.option:hover{border-color:#8ba3d1;background:#f8faff}.option input{margin-top:5px;accent-color:var(--primary)}.option.selected{border-color:var(--primary);background:#f0f4ff}
+input[type=text]{width:100%;padding:13px 14px;border:1.5px solid #dce4ef;border-radius:12px;font:inherit;outline:none}input[type=text]:focus{border-color:var(--primary);box-shadow:0 0 0 3px #4263a51a}
+.hint{font-size:13px;color:var(--muted);margin-top:8px}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:12px;padding:12px 18px;font:inherit;font-weight:750;cursor:pointer}.primary{background:var(--primary);color:#fff}.secondary{background:#edf1f7;color:#40516c}.btn:disabled{opacity:.45;cursor:not-allowed}
+.feedback{margin-top:14px;padding:12px 14px;border-radius:12px;font-size:14px;display:none}.feedback.good{display:block;background:#eaf7ef;color:#206443}.feedback.bad{display:block;background:#fff0ef;color:#963b3b}
+.result{display:none;text-align:center}.score{font-size:48px;font-weight:850;color:#294778;margin:6px}.review{text-align:left;margin-top:20px}.review-item{padding:12px 0;border-bottom:1px solid #edf0f5}.review-item strong{display:block}.tag{font-size:12px;font-weight:800}.correct{color:var(--good)}.wrong{color:var(--bad)}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:560px){.card{padding:17px}.hero{padding:21px 16px}.qtitle{font-size:16px}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="hero">
+  <div style="font-size:38px">🧭➗📏</div>
+  <h1>Petualangan Matematika MNR</h1>
+  <p>Siap menaklukkan tantangan pecahan, waktu, panjang, dan berat? Baca soal dengan teliti, lalu pilih atau tuliskan jawabanmu.</p>
+  <div class="pills"><span class="pill">25 Pilihan Ganda</span><span class="pill">10 Isian Singkat</span><span class="pill">Termasuk HOTS</span></div>
+  <p class="hint">Kerjakan berurutan. Setiap soal pilihan ganda bernilai 2 poin dan isian singkat bernilai 5 poin. Total nilai 100.</p>
+</header>
+<div id="quiz">
+  <div class="card">
+    <div class="meta"><span id="counter">Soal 1 dari 35</span><span id="kind">Pilihan Ganda</span></div>
+    <div class="progressbox"><div class="progress" id="progress"></div></div>
+  </div>
+  <div class="card" id="questionCard">
+    <div class="section" id="topic"></div>
+    <div class="qtitle" id="question"></div>
+    <div id="answerArea"></div>
+    <div class="feedback" id="feedback"></div>
+    <div class="actions">
+      <button class="btn secondary" id="prev" onclick="move(-1)">← Sebelumnya</button>
+      <button class="btn primary" id="check" onclick="checkAnswer()">Periksa Jawaban</button>
+      <button class="btn primary" id="next" onclick="move(1)">Berikutnya →</button>
+    </div>
+  </div>
+</div>
+<div class="card result" id="result">
+  <div style="font-size:42px">🏆</div><h2>Petualangan Selesai!</h2>
+  <div class="score" id="score"></div><div id="summary"></div>
+  <p class="hint">Jawaban isian yang berupa penjelasan terbuka dapat ditinjau kembali bersama orang tua/guru. Untuk soal hitungan, jawaban dinilai otomatis.</p>
+  <div class="actions" style="justify-content:center"><button class="btn primary" onclick="restart()">Ulangi Permainan</button></div>
+  <div class="review" id="review"></div>
+</div>
+<div class="footer">Belajar sedikit demi sedikit, berpikir cermat, dan jangan takut mencoba! ✨</div>
+</div>
+<script>
+const questions = [
+{type:'mc',topic:'Penjumlahan Pecahan',q:'Hasil dari 2/5 + 1/5 adalah ....',opts:['3/10','3/5','2/5','1/5'],a:1,exp:'Penyebut sama, jadi jumlahkan pembilang: (2 + 1)/5 = 3/5.'},
+{type:'mc',topic:'Penjumlahan Pecahan',q:'Hasil dari 1/2 + 1/4 adalah ....',opts:['2/6','1/6','3/4','2/4'],a:2,exp:'Samakan penyebut: 1/2 = 2/4. Jadi 2/4 + 1/4 = 3/4.'},
+{type:'mc',topic:'Penjumlahan Pecahan',q:'Hasil paling sederhana dari 2/3 + 1/6 adalah ....',opts:['3/9','5/6','1/2','4/6'],a:1,exp:'2/3 = 4/6, sehingga 4/6 + 1/6 = 5/6.'},
+{type:'mc',topic:'Penjumlahan Pecahan',q:'Ibu menggunakan 3/8 kg tepung untuk kue dan 2/8 kg untuk roti. Jumlah tepung yang digunakan adalah ....',opts:['5/16 kg','1/8 kg','5/8 kg','6/8 kg'],a:2,exp:'3/8 + 2/8 = 5/8 kg.'},
+{type:'mc',topic:'Penjumlahan Pecahan',q:'(HOTS) Rani memiliki pita 1/3 m. Ia mendapat tambahan 1/6 m. Pita itu akan dipotong menjadi dua bagian sama panjang. Panjang setiap bagian adalah ....',opts:['1/4 m','1/2 m','1/6 m','1/3 m'],a:0,exp:'Total pita = 1/3 + 1/6 = 1/2 m. Setengah dari 1/2 m adalah 1/4 m.'},
+{type:'mc',topic:'Pengurangan Pecahan',q:'Hasil dari 7/9 − 2/9 adalah ....',opts:['5/18','5/9','9/9','4/9'],a:1,exp:'Penyebut sama, kurangkan pembilang: (7 − 2)/9 = 5/9.'},
+{type:'mc',topic:'Pengurangan Pecahan',q:'Hasil dari 3/4 − 1/2 adalah ....',opts:['2/2','1/4','2/4','1/2'],a:1,exp:'1/2 = 2/4, jadi 3/4 − 2/4 = 1/4.'},
+{type:'mc',topic:'Pengurangan Pecahan',q:'Hasil dari 5/6 − 1/3 adalah ....',opts:['4/3','1/2','2/3','1/3'],a:1,exp:'1/3 = 2/6, sehingga 5/6 − 2/6 = 3/6 = 1/2.'},
+{type:'mc',topic:'Pengurangan Pecahan',q:'Sebuah botol berisi 7/8 liter air. Sebanyak 3/8 liter diminum. Sisa air adalah ....',opts:['4/8 liter','10/8 liter','3/8 liter','1/2 liter'],a:0,exp:'7/8 − 3/8 = 4/8 = 1/2 liter.'},
+{type:'mc',topic:'Pengurangan Pecahan',q:'(HOTS) Sebuah tali panjangnya 1 meter. Dipakai 2/5 meter, lalu 1/4 meter. Sisa tali adalah ....',opts:['13/20 m','7/20 m','3/20 m','9/20 m'],a:1,exp:'1 − 2/5 − 1/4 = 20/20 − 8/20 − 5/20 = 7/20 m.'},
+{type:'mc',topic:'Soal Cerita Pecahan',q:'Dina membaca 2/7 bagian buku pada pagi hari dan 3/7 bagian pada sore hari. Bagian buku yang sudah dibaca adalah ....',opts:['5/7','5/14','1/7','6/7'],a:0,exp:'2/7 + 3/7 = 5/7.'},
+{type:'mc',topic:'Soal Cerita Pecahan',q:'Ayah memiliki 3/4 kg gula. Sebanyak 1/4 kg digunakan. Gula yang tersisa adalah ....',opts:['1/2 kg','2/8 kg','1 kg','2/4 kg'],a:0,exp:'3/4 − 1/4 = 2/4 = 1/2 kg.'},
+{type:'mc',topic:'Soal Cerita Pecahan',q:'(HOTS) Lala berjalan 1/2 km pada pagi hari dan 3/4 km pada sore hari. Targetnya 2 km. Berapa km lagi yang harus ia tempuh?',opts:['1/4 km','1/2 km','3/4 km','1 1/4 km'],a:2,exp:'Sudah ditempuh 1/2 + 3/4 = 1 1/4 km. Sisa target = 2 − 1 1/4 = 3/4 km.'},
+{type:'mc',topic:'Satuan Ukuran Waktu',q:'2 jam sama dengan .... menit.',opts:['60','100','120','200'],a:2,exp:'1 jam = 60 menit, maka 2 × 60 = 120 menit.'},
+{type:'mc',topic:'Satuan Ukuran Waktu',q:'Pukul 07.25 ditambah 45 menit menjadi pukul ....',opts:['07.60','08.00','08.10','08.15'],a:2,exp:'07.25 + 45 menit = 08.10.'},
+{type:'mc',topic:'Satuan Ukuran Waktu',q:'Sebuah kegiatan dimulai pukul 09.15 dan selesai pukul 10.40. Lama kegiatan adalah ....',opts:['1 jam 15 menit','1 jam 25 menit','1 jam 35 menit','2 jam 25 menit'],a:1,exp:'09.15 ke 10.15 = 1 jam, lalu ke 10.40 = 25 menit. Total 1 jam 25 menit.'},
+{type:'mc',topic:'Satuan Ukuran Waktu',q:'(HOTS) Film berdurasi 1 jam 35 menit. Film mulai pukul 13.50. Film selesai pukul ....',opts:['15.15','15.20','15.25','15.35'],a:2,exp:'13.50 + 1 jam = 14.50; tambah 35 menit = 15.25.'},
+{type:'mc',topic:'Satuan Ukuran Panjang',q:'3 meter sama dengan .... sentimeter.',opts:['30','300','3.000','3000.000'],a:1,exp:'1 m = 100 cm, jadi 3 m = 300 cm.'},
+{type:'mc',topic:'Satuan Ukuran Panjang',q:'250 cm sama dengan .... meter.',opts:['25 m','2,5 m','0,25 m','2500 m'],a:1,exp:'100 cm = 1 m, jadi 250 cm = 2,5 m.'},
+{type:'mc',topic:'Satuan Ukuran Panjang',q:'Panjang tali 2 m 35 cm. Jika ditulis dalam sentimeter menjadi ....',opts:['205 cm','230 cm','235 cm','2.035 cm'],a:2,exp:'2 m = 200 cm; 200 + 35 = 235 cm.'},
+{type:'mc',topic:'Satuan Ukuran Panjang',q:'(HOTS) Pita A panjangnya 1,8 m dan pita B 165 cm. Pita yang lebih panjang adalah ....',opts:['Pita A, lebih panjang 15 cm','Pita B, lebih panjang 15 cm','Sama panjang','Pita A, lebih panjang 35 cm'],a:0,exp:'1,8 m = 180 cm. Selisih 180 − 165 = 15 cm.'},
+{type:'mc',topic:'Satuan Ukuran Berat',q:'4 kilogram sama dengan .... gram.',opts:['40','400','4.000','40.000'],a:2,exp:'1 kg = 1.000 g, maka 4 kg = 4.000 g.'},
+{type:'mc',topic:'Satuan Ukuran Berat',q:'2.500 gram sama dengan .... kilogram.',opts:['25 kg','2,5 kg','0,25 kg','250 kg'],a:1,exp:'1.000 g = 1 kg, sehingga 2.500 g = 2,5 kg.'},
+{type:'mc',topic:'Satuan Ukuran Berat',q:'Berat satu semangka 3 kg 250 g. Beratnya dalam gram adalah ....',opts:['325 g','3.025 g','3.250 g','32.500 g'],a:2,exp:'3 kg = 3.000 g; ditambah 250 g menjadi 3.250 g.'},
+{type:'mc',topic:'Satuan Ukuran Berat',q:'(HOTS) Ibu membeli 2 kg beras dan 750 g kacang. Semua bahan dibagi rata ke dalam 5 kantong. Berat isi setiap kantong adalah ....',opts:['450 g','500 g','550 g','600 g'],a:2,exp:'Total = 2.000 + 750 = 2.750 g. Dibagi 5 = 550 g per kantong.'},
+
+{type:'short',topic:'Penjumlahan Pecahan',q:'Hitung dan sederhanakan: 1/4 + 2/4 = ....',answers:['3/4'],exp:'1/4 + 2/4 = 3/4.'},
+{type:'short',topic:'Penjumlahan Pecahan',q:'Hitung: 1/3 + 1/6 = ....',answers:['1/2','3/6'],exp:'1/3 = 2/6, jadi 2/6 + 1/6 = 3/6 = 1/2.'},
+{type:'short',topic:'Pengurangan Pecahan',q:'Hitung dan sederhanakan: 5/8 − 1/4 = ....',answers:['3/8'],exp:'1/4 = 2/8, jadi 5/8 − 2/8 = 3/8.'},
+{type:'short',topic:'Soal Cerita Pecahan',q:'(HOTS) Nisa memiliki 3/4 meter pita. Ia menggunakan 1/3 meter untuk menghias kartu. Berapa meter pita yang tersisa? Tuliskan dalam pecahan paling sederhana.',answers:['5/12','5/12 meter','5/12m'],exp:'3/4 − 1/3 = 9/12 − 4/12 = 5/12 meter.'},
+{type:'short',topic:'Satuan Ukuran Waktu',q:'3 jam 20 menit sama dengan berapa menit?',answers:['200','200 menit'],exp:'3 × 60 + 20 = 200 menit.'},
+{type:'short',topic:'Satuan Ukuran Waktu',q:'(HOTS) Riko mulai belajar pukul 18.35 dan belajar selama 1 jam 50 menit. Pukul berapa ia selesai?',answers:['20.25','20:25','20 25'],exp:'18.35 + 1 jam = 19.35; tambah 50 menit = 20.25.'},
+{type:'short',topic:'Satuan Ukuran Panjang',q:'4 m 7 cm sama dengan berapa sentimeter?',answers:['407','407 cm'],exp:'4 m = 400 cm, ditambah 7 cm = 407 cm.'},
+{type:'short',topic:'Satuan Ukuran Panjang',q:'(HOTS) Sebuah lintasan panjangnya 500 m. Sinta sudah berlari 275 m. Berapa meter lagi agar mencapai garis akhir?',answers:['225','225 m','225meter'],exp:'500 − 275 = 225 meter.'},
+{type:'short',topic:'Satuan Ukuran Berat',q:'5 kg 250 g sama dengan berapa gram?',answers:['5250','5.250','5250 g','5.250 g'],exp:'5 kg = 5.000 g, ditambah 250 g = 5.250 g.'},
+{type:'short',topic:'Satuan Ukuran Berat',q:'(HOTS) Persediaan tepung 3 kg. Dipakai 850 g untuk membuat kue. Berapa gram tepung yang tersisa?',answers:['2150','2.150','2150 g','2.150 g'],exp:'3 kg = 3.000 g. Sisa = 3.000 − 850 = 2.150 g.'}
+];
+let index=0, answers=Array(questions.length).fill(null), checked=Array(questions.length).fill(false);
+function norm(s){return String(s??'').toLowerCase().replace(/\s/g,'').replace(/,/g,'.').replace(/meter/g,'m').replace(/gram/g,'g').replace(/menit/g,'').replace(/kg/g,'kg').replace(/cm/g,'cm').replace(/m/g,'m').replace(/\./g,'.').replace(/,/g,'.');}
+function render(){
+ const q=questions[index];document.getElementById('counter').textContent=`Soal ${index+1} dari ${questions.length}`;
+ document.getElementById('kind').textContent=q.type==='mc'?'Pilihan Ganda':'Isian Singkat';
+ document.getElementById('progress').style.width=((index)/questions.length*100)+'%';
+ document.getElementById('topic').textContent=q.topic;
+ document.getElementById('question').innerHTML=q.q+(q.q.includes('(HOTS)')?' <span class="hots">HOTS</span>':'');
+ const area=document.getElementById('answerArea');
+ if(q.type==='mc'){
+  area.innerHTML='<div class="options">'+q.opts.map((o,i)=>`<label class="option ${answers[index]===i?'selected':''}"><input type="radio" name="answer" value="${i}" ${answers[index]===i?'checked':''} onchange="setAnswer(${i})"><span><b>${String.fromCharCode(65+i)}.</b> ${o}</span></label>`).join('')+'</div>';
+ }else{
+  area.innerHTML=`<input type="text" id="shortAnswer" placeholder="Ketik jawabanmu di sini..." value="${answers[index]??''}" oninput="answers[index]=this.value"><div class="hint">Tuliskan hasil beserta satuannya jika diminta.</div>`;
+ }
+ const fb=document.getElementById('feedback');fb.className='feedback';fb.textContent='';
+ if(checked[index]) showFeedback();
+ document.getElementById('prev').disabled=index===0;
+ document.getElementById('next').textContent=index===questions.length-1?'Lihat Hasil':'Berikutnya →';
+ document.getElementById('check').style.display=checked[index]?'none':'inline-block';
+}
+function setAnswer(v){answers[index]=v;document.querySelectorAll('.option').forEach((el,i)=>el.classList.toggle('selected',i===v));}
+function isCorrect(i){
+ const q=questions[i],a=answers[i];if(a===null||a==='')return false;
+ if(q.type==='mc')return a===q.a;
+ const candidate=norm(a);return q.answers.some(x=>norm(x)===candidate);
+}
+function showFeedback(){
+ const q=questions[index],fb=document.getElementById('feedback'),ok=isCorrect(index);
+ fb.className='feedback '+(ok?'good':'bad');
+ fb.innerHTML=(ok?'✓ Tepat! ':'Belum tepat. ')+q.exp;
+}
+function checkAnswer(){
+ if(answers[index]===null||answers[index]===''){alert('Isi atau pilih jawaban terlebih dahulu, ya!');return;}
+ checked[index]=true;showFeedback();document.getElementById('check').style.display='none';
+}
+function move(d){
+ if(d===1 && index===questions.length-1){finish();return;}
+ index=Math.max(0,Math.min(questions.length-1,index+d));render();
+}
+function finish(){
+ let mcCorrect=0,shortCorrect=0,mcDone=0,shortDone=0;
+ questions.forEach((q,i)=>{if(q.type==='mc'){mcDone++;if(isCorrect(i))mcCorrect++;}else{shortDone++;if(isCorrect(i))shortCorrect++;}});
+ const score=mcCorrect*2+shortCorrect*5;
+ document.getElementById('quiz').style.display='none';const r=document.getElementById('result');r.style.display='block';
+ document.getElementById('score').textContent=score+'/100';
+ document.getElementById('summary').innerHTML=`Pilihan ganda benar: <b>${mcCorrect} dari 25</b><br>Isian singkat benar otomatis: <b>${shortCorrect} dari 10</b><br><span class="hint">Nilai dihitung dari jawaban yang cocok dengan kunci. Periksa kembali pembahasan di bawah.</span>`;
+ document.getElementById('progress').style.width='100%';
+ document.getElementById('review').innerHTML='<h3>Ulasan Jawaban</h3>'+questions.map((q,i)=>`<div class="review-item"><span class="tag ${isCorrect(i)?'correct':'wrong'}">${isCorrect(i)?'BENAR':'PERLU DIPERIKSA'} · ${q.type==='mc'?'PG':'Isian'} ${i+1}</span><strong>${q.q}</strong><div>Jawabanmu: ${q.type==='mc'?(answers[i]===null?'Belum dijawab':q.opts[answers[i]]):((answers[i]||'Belum dijawab'))}</div><div class="hint">${q.exp}</div></div>`).join('');
+}
+function restart(){index=0;answers=Array(questions.length).fill(null);checked=Array(questions.length).fill(false);document.getElementById('result').style.display='none';document.getElementById('quiz').style.display='block';render();}
+render();
+</script>
+</body></html>
